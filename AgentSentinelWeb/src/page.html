@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="{{locale}}">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{pageTitle}}</title><meta name="description" content="{{description}}">
+<meta name="theme-color" content="#101114">
+<meta name="application-name" content="Agent Sentinel">
+<link rel="canonical" href="{{canonical}}">
+<link rel="alternate" hreflang="pt-PT" href="https://agent-sentinel-app.pages.dev/">
+<link rel="alternate" hreflang="en" href="https://agent-sentinel-app.pages.dev/en/">
+<link rel="alternate" hreflang="es" href="https://agent-sentinel-app.pages.dev/es/">
+<link rel="alternate" hreflang="x-default" href="https://agent-sentinel-app.pages.dev/en/">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="Agent Sentinel product facts">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Agent Sentinel">
+<meta property="og:title" content="{{shareTitle}}"><meta property="og:description" content="{{description}}">
+<meta property="og:url" content="{{canonical}}"><meta property="og:image" content="https://agent-sentinel-app.pages.dev/social-card.png">
+<meta property="og:image:alt" content="Agent Sentinel"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{{shareTitle}}"><meta name="twitter:description" content="{{description}}">
+<link rel="icon" href="/icon.png" type="image/png"><link rel="preload" href="/fonts/HankenGrotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">{{structuredData}}</script>
+<script src="/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">{{skip}}</a>
+<header class="masthead wrap">
+<a class="wordmark" href="{{home}}" aria-label="Agent Sentinel"><img src="/icon.png" width="38" height="38" alt=""><span>Agent Sentinel<span class="brand-period">.</span></span></a>
+<nav aria-label="{{navigation}}"><a href="#how">{{navHow}}</a><a href="#pricing">{{navPricing}}</a><a href="#notes">{{navNotes}}</a></nav>
+<form id="language-form" class="language-form"><label class="language"><span class="sr-only">{{language}}</span><select id="language" aria-label="{{language}}">{{languageOptions}}</select><svg aria-hidden="true" width="10" height="6" viewBox="0 0 10 6"><path d="m1 1 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></label><button class="language-apply" type="submit">{{applyLanguage}}</button></form>
+</header>
+<main id="main">
+<div class="intro-grid wrap">
+<section class="hero">
+<div class="hero-copy">
+<h1>{{headline}}</h1>
+<p class="hero-lead">{{lead}}</p>
+<div class="hero-action"><a class="download" href="{{downloadURL}}"><svg aria-hidden="true" width="17" height="20" viewBox="0 0 17 20"><path d="M8.5 1v12m-4-4 4 4 4-4M1 15v4h15v-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg>{{download}}</a></div>
+<p class="download-notice">{{downloadNotice}}</p>
+<p class="compatibility">macOS 14+ <span> / </span> Apple Silicon</p>
+</div>
+
+</section>
+
+<section class="how section" id="how" aria-label="{{navHow}}">
+<div class="feature-list">
+<article><div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 28 28"><path d="M4 5h20v15H4ZM1 24h26M11 20v4m6-4v4"/></svg></div><div><h3>{{feature2}}</h3><p>{{feature2Body}}</p><a class="text-link" href="{{installationURL}}">{{readBeta}}</a></div></article>
+<article><div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 28 28"><path d="M2 10c7-7 17-7 24 0M6 15c4-4 12-4 16 0m-11 5c2-2 4-2 6 0"/><circle cx="14" cy="24" r="1"/></svg></div><div><h3>{{feature3}}</h3><p>{{feature3Body}}</p></div></article>
+<article><div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 28 28"><path d="m9 7-7 7 7 7m10-14 7 7-7 7M16 4l-4 20"/></svg></div><div><h3>{{feature1}}</h3><p>{{feature1Body}}</p></div></article>
+<article><div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 28 28"><path d="M4 5h20v15H4ZM9 24h10m-5-4v4M11 9l6 6m0-6-6 6"/></svg></div><div><h3>{{feature4}}</h3><p>{{feature4Body}}</p></div></article>
+</div>
+</section></div>
+
+<section class="pricing-section" id="pricing"><div class="wrap pricing-grid">
+<div class="section-intro"><p class="eyebrow">{{pricingEyebrow}}</p><h2>{{pricingTitle}}</h2><p>{{pricingIntro}}</p></div>
+<div class="price-sheet">
+<div class="price-shared">{{priceShared}}</div>
+<article class="price-option"><div><h3>{{freeTitle}}</h3><p>{{freeBody}}</p></div><div class="amount">0<span>€</span></div><a class="buy" href="{{downloadURL}}">{{download}}</a></article>
+<article class="donation-option"><h3>{{donationTitle}}</h3><p>{{donationBody}}</p>{{donationLink}}<p class="price-footnote">{{donationNote}}</p></article>
+</div>
+</div></section>
+<section class="notes wrap section" id="notes"><div class="section-intro"><p class="eyebrow">{{notesEyebrow}}</p><h2>{{notesTitle}}</h2><p>{{notesIntro}}</p><a class="text-link" href="{{releaseURL}}">{{releaseNotes}}</a></div><div class="notes-content">
+
+<div class="questions">
+<details><summary>{{q1}}<span aria-hidden="true">+</span></summary><p>{{a1}}</p></details>
+<details><summary>{{q2}}<span aria-hidden="true">+</span></summary><p>{{a2}}</p></details>
+<details><summary>{{q3}}<span aria-hidden="true">+</span></summary><p>{{a3}}</p></details>
+<details><summary>{{q4}}<span aria-hidden="true">+</span></summary><p>{{a4}}</p></details>
+<details><summary>{{q5}}<span aria-hidden="true">+</span></summary><p>{{a5}}</p></details>
+</div>
+</div></section>
+<section class="closing wrap"><p>{{closing}}</p><a class="download" href="{{downloadURL}}">{{download}}</a></section>
+</main>
+<footer class="footer wrap">
+<div class="footer-main"><a class="wordmark" href="{{home}}"><img src="/icon.png" alt="" width="32" height="32"><span>Agent Sentinel<span class="brand-period">.</span></span></a><p>{{footerLine}}</p><a href="mailto:bruno_bacelar@outlook.com">bruno_bacelar@outlook.com</a><p class="seller">{{sellerLine}}</p></div>
+<div class="footer-links"><a href="https://github.com/BrunoBacelar/agent-sentinel-releases/releases">{{releases}}</a><a href="{{factsURL}}">{{productFacts}}</a><a href="{{installationURL}}">{{installationTitle}}</a><a href="{{termsURL}}">{{termsPage}}</a><a href="{{privacyURL}}">{{privacyPage}}</a><a href="/font-licenses/">{{licenseInfo}}</a></div>
+<p class="affiliation">{{affiliation}}</p>
+<div class="footer-bottom"><span>© 2026 Agent Sentinel</span><span>PT / EN / ES</span></div>
+</footer>
+</body></html>

@@ -1,0 +1,11 @@
+**/.build/
+**/node_modules/
+**/dist/
+**/work/
+**/.DS_Store
+**/.env*
+**/*.tar.gz
+**/.openai/*
+!**/.openai/hosting.json
+*.zip
+private/

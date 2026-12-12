@@ -1,0 +1,166 @@
+"status.ready" = "Sleep allowed";
+"status.awake" = "Mac stays awake";
+"settings.title" = "Settings";
+"settings.general" = "General";
+"settings.agents" = "Agents";
+"settings.activity" = "Activity";
+"settings.about" = "About";
+"sessions.title" = "SESSIONS";
+"count.one" = "%d agent working";
+"count.many" = "%d agents working";
+"reason.disabled" = "Automatic mode is off";
+"reason.paused" = "Protection is paused";
+"reason.lowBattery" = "Battery threshold reached";
+"reason.thermal" = "Critical thermal condition";
+"reason.waiting" = "Time to reply to your agent";
+"reason.manual" = "One-hour manual session";
+"reason.idle" = "No active work detected";
+"power.error" = "Could not apply power protection";
+"state.working" = "Working";
+"state.waiting" = "Needs you";
+"state.completed" = "Completed";
+"state.interrupted" = "Interrupted";
+"state.failed" = "Failed";
+"state.uncertain" = "State uncertain";
+"time.now" = "Just now";
+"time.minute" = "%d min";
+"time.minutes" = "%d min";
+"empty.title" = "Waiting for the first event";
+"empty.body" = "Track a command or connect your agent’s events. An open app alone does not keep your Mac awake.";
+"network.checking" = "Checking connection…";
+"network.wifi" = "Wi-Fi available";
+"network.ethernet" = "Ethernet available";
+"network.other" = "Connection available";
+"network.offline" = "No network connection";
+"network.configure" = "Configure";
+"network.open" = "Open Wi-Fi settings";
+"battery.title" = "Minimum battery";
+"action.quit" = "Quit Agent Sentinel";
+"language.title" = "Language";
+"language.system" = "Follow system";
+"automatic.title" = "Automatically follow agent events";
+"waiting.title" = "Reply grace period";
+"waiting.option" = "%d minutes";
+"manual.title" = "Manual control";
+"manual.start" = "Keep awake for one hour";
+"manual.stop" = "End manual session";
+"manual.body" = "Applies to idle sleep. Battery and thermal limits take priority.";
+"capabilities.title" = "Capabilities in this version";
+"capabilities.idle" = "Real idle-sleep prevention";
+"integrations.title" = "Connect real work";
+"integrations.body" = "The app finds installed agents and configures their events, preserving existing hooks and keeping backups.";
+"integrations.command" = "Example: track a command";
+"integrations.privacy" = "Only state metadata and the project name are stored. Signals without renewal become uncertain after 15 minutes. Tracked commands renew their state until they finish.";
+"integrations.folder" = "Open event folder";
+"activity.body" = "Events from this app run. No conversation content.";
+"activity.empty" = "No activity yet";
+"inbox.error" = "Could not read the event folder.";
+"about.version" = "Version %@";
+"about.body" = "A native utility to track agents and keep your Mac awake only while needed.";
+"commerce.title" = "Direct distribution · Polar";
+"commerce.body" = "Seven-day Pro trial, no card. Lifetime: €15; annual: €5/year; up to two Macs per license. Direct purchase through Polar.";
+"about.privacy" = "Local operation. No account, telemetry or conversation reading. The system monitors the network path; this does not guarantee Internet access.";
+"settings.connection" = "Connection";
+"integrations.automatic" = "Automatically configure detected agents";
+"integrations.scan" = "Find agents now";
+"integrations.configured" = "Configured · may need restart or trust in the agent";
+"integrations.detected" = "Detected · setup available";
+"integrations.missing" = "Not found on this Mac";
+"integrations.remove" = "Remove integration";
+"integrations.configure" = "Configure";
+"integrations.trust" = "In Codex, open /hooks and trust the new hooks. In Claude and Cursor, restart existing sessions when required. The app does not bypass agent trust prompts.";
+"lid.enable" = "Keep working with the lid closed";
+"lid.disabled" = "Closed-lid mode: disabled";
+"lid.ready" = "Service authorized · ready";
+"lid.approval" = "Authorization is required in System Settings";
+"lid.error" = "Could not contact or apply the system service";
+"lid.holding" = "Closed-lid protection active";
+"lid.authorize" = "Authorize service in macOS";
+"lid.unregister" = "Remove system service";
+"lid.explanation" = "Requires macOS authorization. The service renews 45-second leases, releases them on loss of contact, and enforces battery and thermal limits. Tested with an external display and charger.";
+"hotspot.title" = "Backup connection";
+"hotspot.enable" = "Automatically switch to hotspot during work";
+"hotspot.primary" = "Preferred Wi-Fi name";
+"hotspot.capture" = "Use current Wi-Fi";
+"hotspot.ssid" = "Hotspot name";
+"hotspot.password" = "Hotspot password";
+"hotspot.save" = "Save in Keychain";
+"hotspot.retry" = "Retry";
+"hotspot.disabled" = "Backup connection disabled";
+"hotspot.standby" = "Standing by · no protected work or using Ethernet";
+"hotspot.permission" = "Allow location access to identify Wi-Fi networks";
+"hotspot.configure" = "Choose different networks for Wi-Fi and hotspot";
+"hotspot.ready" = "Primary connection available · backup ready";
+"hotspot.checking" = "Confirming the connection failure";
+"hotspot.connected" = "Connected to backup hotspot";
+"hotspot.connecting" = "Switching networks…";
+"hotspot.manual" = "Manual change detected · automation suspended";
+"hotspot.exhausted" = "Hotspot unavailable · retrying automatically within 5 minutes";
+"hotspot.error" = "Could not check or switch the connection";
+"hotspot.saved" = "Password saved in Keychain";
+"hotspot.explanation" = "The hotspot must be available and uses mobile data. The app checks connectivity using an Apple address and may request location access to identify Wi-Fi. It returns to the preferred network after 60 seconds of availability, respecting manual changes. Switching networks can interrupt agent connections.";
+"hotspot.primaryPassword" = "Preferred Wi-Fi password (optional)";
+
+"hotspot.failure.1" = "Wi-Fi is off. Turn it on to allow network switching.";
+"hotspot.failure.2" = "The selected hotspot is not broadcasting a Wi-Fi network. Make it available on the phone and retry.";
+"hotspot.failure.3" = "The connection to the selected network could not be confirmed.";
+
+"hotspot.failure.4" = "Save this network’s password in the secure field and retry.";
+"hotspot.noInternet" = "Connected to network · no Internet access";
+"hotspot.verifying" = "Connected to network · checking Internet…";
+
+"about.panelSubtitle" = "Your agents, in good hands.";
+"glass.protection" = "Protection";
+"glass.automatic" = "Automatic";
+"glass.paused" = "Paused";
+"glass.followAgents" = "Follow agents";
+"glass.hotspot" = "Backup hotspot";
+
+// Direct distribution and licensing
+
+"display.title" = "Displays";
+"display.sleep" = "Turn displays off";
+"display.preparing" = "Preparing protection…";
+"display.body" = "Turns off displays without changing protection mode. The Mac stays awake while detected tasks work and returns to its normal timers when they finish. Without tasks, displays sleep normally. Respects pauses, battery, temperature and macOS locking.";
+"display.protectionRequired" = "Protection could not be enabled. Check battery and temperature limits. The displays were not turned off.";
+"display.serviceRequired" = "Authorize the closed-lid service and confirm it is available before turning off displays.";
+"display.failed" = "macOS could not turn off the displays. Work protection remains active.";
+
+"display.noActiveTasks" = "No detected agent tasks need protection right now. Start a task with its integration active before turning off displays.";
+
+"lid.installApplications" = "Move Agent Sentinel to Applications and reopen the app before authorizing the service.";
+
+"lid.failure" = "Protection could not be applied. Check the service under General → Login Items & Extensions and try again.";
+
+"lid.limit" = "Eight-hour limit reached";
+
+"lid.limitBody" = "Closed-lid protection reached eight hours. Check ventilation, temperature and power before continuing.";
+
+"lid.continue" = "I checked my Mac · continue for eight hours";
+
+"integrations.failure" = "The integration could not be changed. Close other agent configuration tools, check folder permissions and try again.";
+
+"hotspot.failure.system" = "Wi-Fi scan or connection failed. Check Location permission, network availability and password, then retry.";
+
+
+
+"update.available" = "Agent Sentinel %@ is available.";
+
+"update.open" = "View update";
+
+"displayActivity.title" = "Prevent automatic locking while agents work";
+
+"displayActivity.body" = "While agents are working, keeps displays active and postpones the screensaver and idle locking. When the last agent finishes, macOS resumes its normal timers. Manual locking and “Turn off displays” remain available.";
+
+"displayActivity.error" = "Could not prevent display inactivity.";
+
+"support.title" = "Support";
+"support.freeTitle" = "Free application";
+"support.free" = "Every feature, free.";
+"support.freeBody" = "No trial, activation keys or Mac limit. Protection works without validating a licence.";
+"support.body" = "If Agent Sentinel is useful to you, you can support its development with an optional donation. Supporting does not unlock features and is never required to use the app.";
+"support.donate" = "Support on Ko-fi";
+
+"hotspot.currentWiFi" = "Current Wi-Fi";
+"hotspot.noCurrentWiFi" = "Identifying current Wi-Fi…";
+"hotspot.followCurrent" = "Automatically follows the network your Mac is connected to. If it fails during work, tries the hotspot. Never uses the hotspot as the return network.";

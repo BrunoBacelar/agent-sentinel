@@ -1,0 +1,166 @@
+"status.ready" = "Reposo permitido";
+"status.awake" = "Mac despierto";
+"settings.title" = "Ajustes";
+"settings.general" = "General";
+"settings.agents" = "Agentes";
+"settings.activity" = "Actividad";
+"settings.about" = "Acerca de";
+"sessions.title" = "SESIONES";
+"count.one" = "%d agente trabajando";
+"count.many" = "%d agentes trabajando";
+"reason.disabled" = "Modo automático desactivado";
+"reason.paused" = "Protección en pausa";
+"reason.lowBattery" = "Límite de batería alcanzado";
+"reason.thermal" = "Condición térmica crítica";
+"reason.waiting" = "Tiempo para responder al agente";
+"reason.manual" = "Sesión manual de una hora";
+"reason.idle" = "No se detectó trabajo activo";
+"power.error" = "No se pudo aplicar la protección de energía";
+"state.working" = "Trabajando";
+"state.waiting" = "Te necesita";
+"state.completed" = "Completado";
+"state.interrupted" = "Interrumpido";
+"state.failed" = "Error";
+"state.uncertain" = "Estado incierto";
+"time.now" = "Ahora";
+"time.minute" = "%d min";
+"time.minutes" = "%d min";
+"empty.title" = "Esperando el primer evento";
+"empty.body" = "Sigue un comando o conecta los eventos de tu agente. Una app abierta por sí sola no mantiene el Mac despierto.";
+"network.checking" = "Comprobando conexión…";
+"network.wifi" = "Wi-Fi disponible";
+"network.ethernet" = "Ethernet disponible";
+"network.other" = "Conexión disponible";
+"network.offline" = "Sin conexión de red";
+"network.configure" = "Configurar";
+"network.open" = "Abrir ajustes de Wi-Fi";
+"battery.title" = "Batería mínima";
+"action.quit" = "Salir de Agent Sentinel";
+"language.title" = "Idioma";
+"language.system" = "Seguir el sistema";
+"automatic.title" = "Seguir automáticamente los eventos de agentes";
+"waiting.title" = "Tiempo para responder";
+"waiting.option" = "%d minutos";
+"manual.title" = "Control manual";
+"manual.start" = "Mantener despierto durante una hora";
+"manual.stop" = "Finalizar sesión manual";
+"manual.body" = "Se aplica al reposo por inactividad. Los límites de batería y temperatura tienen prioridad.";
+"capabilities.title" = "Funciones de esta versión";
+"capabilities.idle" = "Protección real contra el reposo por inactividad";
+"integrations.title" = "Conectar trabajo real";
+"integrations.body" = "La app detecta los agentes instalados y configura sus eventos, conservando los hooks existentes y guardando copias de seguridad.";
+"integrations.command" = "Ejemplo: seguir un comando";
+"integrations.privacy" = "Solo se guardan metadatos de estado y el nombre del proyecto. Las señales sin renovación pasan a estado incierto tras 15 minutos. Los comandos seguidos renuevan su estado hasta terminar.";
+"integrations.folder" = "Abrir carpeta de eventos";
+"activity.body" = "Eventos de esta ejecución de la app. Sin contenido de conversaciones.";
+"activity.empty" = "Todavía sin actividad";
+"inbox.error" = "No se pudo leer la carpeta de eventos.";
+"about.version" = "Versión %@";
+"about.body" = "Una utilidad nativa para seguir agentes y mantener el Mac despierto solo cuando sea necesario.";
+"commerce.title" = "Distribución directa · Polar";
+"commerce.body" = "Prueba Pro de siete días, sin tarjeta. Vitalicio: 15 €; anual: 5 €/año; hasta dos Macs por licencia. Compra directa a través de Polar.";
+"about.privacy" = "Funcionamiento local. Sin cuenta, telemetría ni lectura de conversaciones. El sistema observa la ruta de red; esto no garantiza acceso a Internet.";
+"settings.connection" = "Conexión";
+"integrations.automatic" = "Configurar automáticamente los agentes detectados";
+"integrations.scan" = "Buscar agentes ahora";
+"integrations.configured" = "Configurado · puede requerir reinicio o confianza en el agente";
+"integrations.detected" = "Detectado · configuración disponible";
+"integrations.missing" = "No encontrado en este Mac";
+"integrations.remove" = "Eliminar integración";
+"integrations.configure" = "Configurar";
+"integrations.trust" = "En Codex, abre /hooks y confía en los nuevos hooks. En Claude y Cursor, reinicia las sesiones existentes cuando sea necesario. La app no omite las confirmaciones de confianza.";
+"lid.enable" = "Seguir trabajando con la tapa cerrada";
+"lid.disabled" = "Tapa cerrada: desactivado";
+"lid.ready" = "Servicio autorizado · disponible";
+"lid.approval" = "Se requiere autorización en Ajustes del Sistema";
+"lid.error" = "No se pudo contactar o aplicar el servicio";
+"lid.holding" = "Protección con tapa cerrada activa";
+"lid.authorize" = "Autorizar servicio en macOS";
+"lid.unregister" = "Eliminar servicio del sistema";
+"lid.explanation" = "Requiere autorización de macOS. El servicio renueva permisos de 45 segundos, los libera si pierde contacto y aplica límites de batería y temperatura. Probado con monitor externo y cargador.";
+"hotspot.title" = "Conexión de respaldo";
+"hotspot.enable" = "Cambiar automáticamente al punto de acceso durante el trabajo";
+"hotspot.primary" = "Nombre del Wi-Fi preferido";
+"hotspot.capture" = "Usar el Wi-Fi actual";
+"hotspot.ssid" = "Nombre del punto de acceso";
+"hotspot.password" = "Contraseña del punto de acceso";
+"hotspot.save" = "Guardar en el Llavero";
+"hotspot.retry" = "Reintentar";
+"hotspot.disabled" = "Conexión de respaldo desactivada";
+"hotspot.standby" = "En espera · sin trabajo protegido o con Ethernet";
+"hotspot.permission" = "Permite el acceso a la ubicación para identificar redes Wi-Fi";
+"hotspot.configure" = "Elige redes diferentes para Wi-Fi y punto de acceso";
+"hotspot.ready" = "Conexión principal disponible · respaldo listo";
+"hotspot.checking" = "Confirmando el fallo de conexión";
+"hotspot.connected" = "Conectado al punto de acceso de respaldo";
+"hotspot.connecting" = "Cambiando de red…";
+"hotspot.manual" = "Cambio manual detectado · automatización suspendida";
+"hotspot.exhausted" = "Punto de acceso no disponible · nuevo intento automático en 5 minutos";
+"hotspot.error" = "No se pudo comprobar o cambiar la conexión";
+"hotspot.saved" = "Contraseña guardada en el Llavero";
+"hotspot.explanation" = "El punto de acceso debe estar disponible y usa datos móviles. La app comprueba la conectividad con una dirección de Apple y puede solicitar ubicación para identificar el Wi-Fi. Vuelve a la red preferida tras 60 segundos de disponibilidad, respetando los cambios manuales. Cambiar de red puede interrumpir las conexiones de los agentes.";
+"hotspot.primaryPassword" = "Contraseña del Wi-Fi preferido (opcional)";
+
+"hotspot.failure.1" = "El Wi-Fi está apagado. Actívalo para permitir el cambio de red.";
+"hotspot.failure.2" = "El punto de acceso elegido no está emitiendo una red Wi-Fi. Actívalo en el teléfono y vuelve a intentarlo.";
+"hotspot.failure.3" = "No se pudo confirmar la conexión a la red elegida.";
+
+"hotspot.failure.4" = "Guarda la contraseña de esta red en el campo protegido y vuelve a intentarlo.";
+"hotspot.noInternet" = "Conectado a la red · sin acceso a Internet";
+"hotspot.verifying" = "Conectado a la red · comprobando Internet…";
+
+"about.panelSubtitle" = "Tus agentes, en buenas manos.";
+"glass.protection" = "Protección";
+"glass.automatic" = "Automática";
+"glass.paused" = "En pausa";
+"glass.followAgents" = "Seguir agentes";
+"glass.hotspot" = "Punto de acceso de reserva";
+
+// Direct distribution and licensing
+
+"display.title" = "Pantallas";
+"display.sleep" = "Apagar pantallas";
+"display.preparing" = "Preparando protección…";
+"display.body" = "Apaga las pantallas sin cambiar el modo de protección. El Mac permanece despierto mientras trabajan las tareas detectadas y recupera sus tiempos habituales al terminar. Sin tareas, las pantallas se apagan normalmente. Respeta las pausas, batería, temperatura y bloqueo de macOS.";
+"display.protectionRequired" = "No se pudo activar la protección. Revisa los límites de batería y temperatura. Las pantallas no se han apagado.";
+"display.serviceRequired" = "Autoriza el servicio de tapa cerrada y comprueba que esté disponible antes de apagar las pantallas.";
+"display.failed" = "macOS no pudo apagar las pantallas. La protección del trabajo sigue activa.";
+
+"display.noActiveTasks" = "No hay tareas de agentes detectadas que proteger en este momento. Inicia una tarea con la integración activa antes de apagar las pantallas.";
+
+"lid.installApplications" = "Mueve Agent Sentinel a Aplicaciones y vuelve a abrir la app antes de autorizar el servicio.";
+
+"lid.failure" = "No se pudo aplicar la protección. Comprueba el servicio en General → Ítems de inicio y extensiones e inténtalo de nuevo.";
+
+"lid.limit" = "Límite de ocho horas alcanzado";
+
+"lid.limitBody" = "La protección con la tapa cerrada alcanzó ocho horas. Comprueba ventilación, temperatura y alimentación antes de continuar.";
+
+"lid.continue" = "He comprobado el Mac · continuar ocho horas";
+
+"integrations.failure" = "No se pudo cambiar la integración. Cierra otras herramientas de configuración, comprueba los permisos y vuelve a intentarlo.";
+
+"hotspot.failure.system" = "No se pudo buscar o conectar el Wi-Fi. Comprueba Localización, disponibilidad de la red y contraseña; vuelve a intentarlo.";
+
+
+
+"update.available" = "Agent Sentinel %@ está disponible.";
+
+"update.open" = "Ver actualización";
+
+"displayActivity.title" = "Evitar el bloqueo automático mientras trabajan los agentes";
+
+"displayActivity.body" = "Mientras haya agentes trabajando, mantiene las pantallas activas y evita el salvapantallas y el bloqueo por inactividad. Cuando termina el último agente, macOS recupera sus tiempos habituales. El bloqueo manual y «Apagar pantallas» siguen disponibles.";
+
+"displayActivity.error" = "No se pudo impedir la inactividad de las pantallas.";
+
+"support.title" = "Apoyar";
+"support.freeTitle" = "Aplicación gratuita";
+"support.free" = "Todas las funciones, gratis.";
+"support.freeBody" = "Sin período de prueba, claves de activación ni límite de Macs. La protección funciona sin validar una licencia.";
+"support.body" = "Si Agent Sentinel te resulta útil, puedes apoyar su desarrollo con un donativo opcional. El apoyo no desbloquea funciones ni es necesario para usar la app.";
+"support.donate" = "Apoyar en Ko-fi";
+
+"hotspot.currentWiFi" = "Wi-Fi actual";
+"hotspot.noCurrentWiFi" = "Identificando el Wi-Fi actual…";
+"hotspot.followCurrent" = "Sigue automáticamente la red a la que está conectado el Mac. Si falla durante el trabajo, intenta el hotspot. Nunca usa el hotspot como red de regreso.";

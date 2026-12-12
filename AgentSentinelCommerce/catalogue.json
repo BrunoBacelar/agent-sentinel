@@ -1,0 +1,23 @@
+{
+  "brand": "Agent Sentinel",
+  "seller_type": "individual",
+  "support_email": "bruno_bacelar@outlook.com",
+  "currency": "eur",
+  "activation_limit": null,
+  "offers": [],
+  "channels": [
+    "website",
+    "polar_checkout",
+    "github_release_downloads"
+  ],
+  "app_store": false,
+  "sales_enabled": false,
+  "trial_days": 0,
+  "trial_requires_card": false,
+  "polar_organization_id": "f0cb6bf9-c0f0-4361-ab65-970e88ccadbc",
+  "website_url": "https://agent-sentinel-app.pages.dev/",
+  "release_url": "https://github.com/BrunoBacelar/agent-sentinel-releases/releases/tag/v1.0.5",
+  "distribution": "free",
+  "donation_url": null,
+  "donation_provider": "Ko-fi Free"
+}

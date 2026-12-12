@@ -1,0 +1,12 @@
+{
+  "name": "agent-sentinel-api",
+  "account_id": "e4db60303fe81b695d7789bc19a3d7e8",
+  "main": "dist/server/index.js",
+  "compatibility_date": "2026-11-24",
+  "workers_dev": true,
+  "d1_databases": [{
+    "binding": "DB", "database_name": "agent-sentinel-licensing",
+    "database_id": "caeedc77-27d4-48e0-8db2-745130cc025e",
+    "migrations_dir": "drizzle"
+  }]
+}

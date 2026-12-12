@@ -1,0 +1,13 @@
+import { readFileSync, mkdirSync, writeFileSync, cpSync, rmSync, existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+const root=resolve(import.meta.dirname,'..');
+rmSync(resolve(root,'dist'),{recursive:true,force:true});
+mkdirSync(resolve(root,'dist/server'),{recursive:true});
+mkdirSync(resolve(root,'dist/.openai'),{recursive:true});
+const read=p=>readFileSync(resolve(root,p),'utf8');
+const constants='const ICON_BASE64='+JSON.stringify(readFileSync(resolve(root,'assets/icon.png')).toString('base64'))+';\n';
+const service=read('worker/service.js').replace(/^export /gm,'');
+const main=read('worker/index.js').replace(/^import .*from '\.\/service.js';\n/m,'');
+writeFileSync(resolve(root,'dist/server/index.js'),constants+service+'\n'+main);
+if(existsSync(resolve(root,'.openai/hosting.json'))) cpSync(resolve(root,'.openai/hosting.json'),resolve(root,'dist/.openai/hosting.json'));
+console.log('Built Agent Sentinel storefront and licensing service');
