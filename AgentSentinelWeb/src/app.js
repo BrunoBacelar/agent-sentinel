@@ -4,7 +4,7 @@ document.getElementById('language').value = language;
 document.getElementById('language-form')?.addEventListener('submit', event => {
   event.preventDefault();
   const lang = document.getElementById('language').value;
-  const route = lang === 'pt' ? '/' : '/' + lang + '/';
+  const route = ({en:'/',pt:'/pt/',es:'/es/'})[lang];
   const suffix = document.body.dataset.page || '';
   window.location.assign(route + suffix + window.location.hash);
 });

@@ -10,7 +10,7 @@ export function localSearch(query, sources = documents) {
     .filter(doc => doc.score > 0).sort((a,b) => b.score-a.score).slice(0,5);
 }
 function markdown(results) {
-  if (!results.length) return '# Agent Sentinel search\n\nNo matching pages. See [product facts]('+origin+'/en/facts/) or [all product information]('+origin+'/llms.txt).\n';
+  if (!results.length) return '# Agent Sentinel search\n\nNo matching pages. See [product facts]('+origin+'/facts/) or [all product information]('+origin+'/llms.txt).\n';
   return '# Agent Sentinel search results\n\n'+results.map(doc => '## '+doc.title.replace(/[\r\n]/g,' ')+'\n\nSource: '+doc.url+'\n\n'+doc.text).join('\n\n---\n\n')+'\n';
 }
 async function readQuery(request, url) {
