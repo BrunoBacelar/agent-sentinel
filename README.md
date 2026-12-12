@@ -1,5 +1,13 @@
 # Agent Sentinel — 1.0.5
 
+Free macOS menu bar app to **keep Codex and Claude Code working**, manage sleep protection, turn off displays and configure closed-lid protection and automatic hotspot fallback. **Version 1.0.5 · macOS 14+ · Apple Silicon · EN/PT/ES.**
+
+[Website](https://agent-sentinel-app.pages.dev/) · [Product summary](https://agent-sentinel-app.pages.dev/product.md) · [Product data](https://agent-sentinel-app.pages.dev/product.json)
+
+Closed-lid operation is qualified with an external display and charger. Full hotspot Internet recovery and Cursor task events remain under validation. See product facts for conditions.
+
+## Português
+
 Aplicação de barra de menus para macOS que acompanha o trabalho de agentes, gere a proteção contra repouso e pode usar um hotspot como ligação de reserva. Interface **nativa**, ícone do Olho e suporte para **português de Portugal, inglês e espanhol**.
 
 **Totalmente gratuita:** todas as funcionalidades, sem trial, subscrição, chave de ativação ou limite de Macs. O código-fonte é público no GitHub.
