@@ -28,7 +28,7 @@ import AgentSentinelCore
     @Published private(set) var now = Date()
     @Published private(set) var activity: [(Date, String, SessionState)] = []
     @Published var autoConfigureAgents: Bool { didSet { defaults.set(autoConfigureAgents, forKey: "autoConfigureAgents"); if autoConfigureAgents { configureAgents() } } }
-    @Published var closedLidEnabled: Bool { didSet { defaults.set(closedLidEnabled, forKey: "closedLidEnabled"); if closedLidEnabled { lid.register() } else { lid.release() }; refresh() } }
+    @Published var closedLidEnabled: Bool { didSet { defaults.set(closedLidEnabled, forKey: "closedLidEnabled"); if closedLidEnabled { lid.ensureHelper() } else { lid.release() }; refresh() } }
     @Published private(set) var agents: [DetectedAgent] = []
     @Published private(set) var integrationError: String?
     let lid = LidService()
@@ -45,8 +45,20 @@ import AgentSentinelCore
     private let power = PowerController()
     private let monitor = NWPathMonitor()
     private var timer: Timer?
+    private var finishing = false
     private var lastBatteryRead = Date.distantPast
     private var wakeObservers: [NSObjectProtocol] = []
+    @Published private(set) var outlook = Outlook.resting
+    /// Closing the lid does nothing even though no work asks for it; left behind by a service that failed or by another app.
+    @Published private(set) var sleepBlocked = false
+    private let notifier = Notifier()
+    private var riskSince: Date?
+    private var unconfirmedSince: Date?
+    private var riskNotified = false
+    private var sleptWithWork: (at: Date, agents: Int)?
+    private var sessionsURL: URL { EventInbox.directory.deletingLastPathComponent().appendingPathComponent("sessions.json") }
+    /// App Nap would delay the timer that detects work and renews the closed-lid lease.
+    private var activityToken: NSObjectProtocol?
 
     var l: Localizer { Localizer(language: language) }
     var sessions: [AgentSession] { registry.sessions.values.sorted { $0.updatedAt > $1.updatedAt } }
@@ -63,12 +75,15 @@ import AgentSentinelCore
         automatic = defaults.object(forKey: "automatic") as? Bool ?? true
         preventIdleLock = defaults.bool(forKey: "preventIdleLock")
         batteryFloor = max(10, min(50, defaults.object(forKey: "batteryFloor") as? Int ?? 20))
-        waitingMinutes = max(0, min(15, defaults.object(forKey: "waitingMinutes") as? Int ?? 5))
+        waitingMinutes = max(0, min(60, defaults.object(forKey: "waitingMinutes") as? Int ?? 30))
         guard startMonitoring else { return }
         capabilityObservers.append(license.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() })
         capabilityObservers.append(lid.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() })
         capabilityObservers.append(hotspot.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() })
         do { try EventInbox.prepare() } catch { inboxFailed = true }
+        if let data = try? Data(contentsOf: sessionsURL) { registry = SessionRegistry(restoring: data, bootSession: BootSession.current) }
+        notifier.requestPermission()
+        activityToken = ProcessInfo.processInfo.beginActivity(options: .userInitiatedAllowingIdleSystemSleep, reason: "Watching local agents")
         monitor.pathUpdateHandler = { [weak self] path in
             let available = path.status == .satisfied
             let kind = path.usesInterfaceType(.wiredEthernet) ? "network.ethernet" : path.usesInterfaceType(.wifi) ? "network.wifi" : "network.other"
@@ -78,9 +93,12 @@ import AgentSentinelCore
             }
         }
         monitor.start(queue: DispatchQueue(label: "app.agentsentinel.network"))
-        timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
+        let timer = Timer(timeInterval: 1, repeats: true) { [weak self] _ in
             Task { @MainActor [weak self] in self?.tick() }
         }
+        // The default mode stops while an alert or a menu is open, and protection would lapse behind it.
+        RunLoop.main.add(timer, forMode: .common)
+        self.timer = timer
         let center = NSWorkspace.shared.notificationCenter
         for (notification, asleep) in [(NSWorkspace.screensDidSleepNotification, true), (NSWorkspace.screensDidWakeNotification, false)] {
             wakeObservers.append(center.addObserver(forName: notification, object: nil, queue: .main) { [weak self] _ in
@@ -105,29 +123,37 @@ import AgentSentinelCore
                 guard let self else { return }
                 self.lastBatteryRead = .distantPast
                 self.lid.didWake()
+                self.reportSleepWithWork()
                 self.hotspot.retryAfterWake()
                 self.tick()
             }
         })
+        wakeObservers.append(center.addObserver(forName: NSWorkspace.willSleepNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self, self.decision.activeCount > 0 else { return }
+                self.sleptWithWork = (Date(), self.decision.activeCount)
+            }
+        })
+        if closedLidEnabled { lid.ensureHelper() }
         tick()
     }
 
     var integrationManager: IntegrationManager {
         IntegrationManager(cli: Bundle.main.bundleURL.appendingPathComponent("Contents/MacOS/agent-sentinel"))
     }
-    func discoverAgents() { performIntegrationScan(configure: autoConfigureAgents) }
-    func configureAgents() { performIntegrationScan(configure: true) }
-    private func performIntegrationScan(configure: Bool) {
+    /// The hooks keep the path of the copy that wrote them, so only the installed one does it unasked.
+    func discoverAgents() { performIntegrationScan(configure: autoConfigureAgents && Bundle.main.isInstalled ? AgentKind.allCases : []) }
+    func configureAgents() { performIntegrationScan(configure: AgentKind.allCases) }
+    func configureIntegration(_ agent: AgentKind) { performIntegrationScan(configure: [agent]) }
+    private func performIntegrationScan(configure: [AgentKind]) {
         guard !integrationBusy else { return }
         integrationBusy = true
         let manager = integrationManager
-        let shouldConfigure = configure && ProcessInfo.processInfo.environment["AGENT_SENTINEL_SKIP_SETUP"] != "1"
+        let wanted = ProcessInfo.processInfo.environment["AGENT_SENTINEL_SKIP_SETUP"] == "1" ? [] : configure
         integrationQueue.async { [weak self] in
             var failed = false
-            if shouldConfigure {
-                for agent in manager.detect() where agent.installed {
-                    do { try manager.configure(agent.id) } catch { failed = true }
-                }
+            for agent in manager.detect() where agent.installed && wanted.contains(agent.id) {
+                do { try manager.configure(agent.id) } catch { failed = true }
             }
             let detected = manager.detect()
             Task { @MainActor [weak self] in
@@ -169,6 +195,9 @@ import AgentSentinelCore
                     activity = Array(activity.prefix(40))
                 }
             }
+            if !events.isEmpty, let data = try? registry.snapshot(bootSession: BootSession.current) {
+                try? data.write(to: sessionsURL, options: .atomic)
+            }
         case .failure: inboxFailed = true
         }
         refresh()
@@ -179,6 +208,7 @@ import AgentSentinelCore
         license.tick()
         if now.timeIntervalSince(lastDiscovery) >= 60 { lastDiscovery = now; discoverAgents() }
         drainInbox()
+        registry.releaseExited(at: now)
         registry.prune(at: now)
         if now.timeIntervalSince(lastBatteryRead) >= 15 {
             (batteryPercent, onBattery) = PowerController.battery()
@@ -188,6 +218,7 @@ import AgentSentinelCore
     }
 
     func refresh() {
+        guard !finishing else { return }
         var input = PolicyInput()
         input.enabled = automatic || manualActive
         input.pausedUntil = pausedUntil
@@ -197,6 +228,7 @@ import AgentSentinelCore
         input.batteryFloor = batteryFloor
         input.criticalThermalState = ProcessInfo.processInfo.thermalState == .critical
         input.waitingGrace = TimeInterval(waitingMinutes * 60)
+        input.finishedGrace = 120
         let eligible = automatic ? sessions : []
         decision = PolicyEngine.evaluate(sessions: eligible, input: input, now: now)
         power.setHolding(decision.shouldPreventIdleSleep)
@@ -206,16 +238,79 @@ import AgentSentinelCore
             (displaySleepErrorKey == "display.protectionRequired" && DisplaySleepPolicy.canSleep(decision: decision, powerActive: powerActive)) {
             displaySleepErrorKey = nil
         }
-        displayActivity.update(enabled: DisplayActivityPolicy.shouldHold(enabled: preventIdleLock,
+        displayActivity.update(enabled: DisplayActivityPolicy.shouldHold(enabled: preventIdleLock && SystemPower.closedUnattended != true,
             decision: decision, powerActive: powerActive, displaysAsleep: displaysAsleep, sessionInactive: sessionInactive))
         displayActivityFailed = displayActivity.failed
         lid.synchronize(enabled: closedLidEnabled && powerActive, floor: batteryFloor)
         hotspot.tick(active: decision.shouldPreventIdleSleep && powerActive, wired: networkKind == "network.ethernet")
+        let unconfirmed = decision.shouldPreventIdleSleep && closedLidEnabled && [.ready, .updating].contains(lid.state)
+        unconfirmedSince = unconfirmed ? unconfirmedSince ?? now : nil
+        let next = Outlook.evaluate(decision: decision, powerActive: powerActive, lidRequested: closedLidEnabled, lid: lid.state,
+                                    unconfirmedFor: unconfirmedSince.map(now.timeIntervalSince) ?? 0)
+        if next != outlook { outlook = next }
+        let blocked = !decision.shouldPreventIdleSleep && SystemPower.sleepDisabled
+        if blocked != sleepBlocked { sleepBlocked = blocked }
+        warnIfAtRisk()
+    }
+
+    /// Short gaps while the service starts or reconnects are not worth an alert.
+    private func warnIfAtRisk() {
+        guard case .atRisk(let risk) = outlook, decision.activeCount > 0 else {
+            if riskNotified, outlook == .safe { notifier.clear(id: "risk") }
+            if outlook != .preparing { riskSince = nil; riskNotified = false }
+            return
+        }
+        guard let since = riskSince else { riskSince = now; return }
+        guard !riskNotified, now.timeIntervalSince(since) >= 10 else { return }
+        riskNotified = true
+        notifier.show(id: "risk", title: l.text("outlook.risk"), body: l.text("risk.\(risk.rawValue)"))
+    }
+    private func reportSleepWithWork() {
+        guard let slept = sleptWithWork else { return }
+        sleptWithWork = nil
+        let time = slept.at.formatted(.dateTime.hour().minute().locale(l.locale))
+        notifier.show(id: "slept", title: l.text("slept.title"), body: l.format(slept.agents == 1 ? "slept.one" : "slept.many", time, slept.agents))
+    }
+
+    /// Runs the step that removes the current risk, if there is one the app can take.
+    var canResolveRisk: Bool {
+        if case .atRisk(let risk) = outlook { return [.approval, .limit, .service].contains(risk) }
+        return false
+    }
+    func resolveRisk() {
+        guard case .atRisk(let risk) = outlook else { return }
+        switch risk {
+        case .approval: lid.register(); if !lid.available { lid.approve() }
+        case .limit: lid.confirmContinuation()
+        case .service: lid.replaceHelper(onlyIfOutdated: false)
+        case .safety, .battery, .thermal, .power: break
+        }
+    }
+    var outlookTitle: String {
+        switch outlook {
+        case .resting: return l.text("outlook.resting")
+        case .suspended: return l.text("outlook.suspended")
+        case .awakeLidOpen: return l.text("status.awake")
+        case .preparing: return l.text("outlook.preparing")
+        case .safe: return l.text("outlook.safe")
+        case .atRisk: return l.text("outlook.risk")
+        }
+    }
+    var outlookDetail: String {
+        switch outlook {
+        case .resting: return l.text("outlook.restingBody")
+        case .awakeLidOpen: return reasonText() + ". " + l.text("outlook.lidOpenBody")
+        case .atRisk(let risk): return l.text("risk.\(risk.rawValue)")
+        case .suspended, .preparing, .safe: return reasonText()
+        }
+    }
+    var batteryText: String {
+        guard let batteryPercent else { return l.text("battery.none") }
+        return onBattery ? l.format("battery.floor", batteryPercent, batteryFloor) : l.format("battery.charging", batteryPercent)
     }
 
     func pause(minutes: Int) {
         pausedUntil = Date().addingTimeInterval(TimeInterval(minutes * 60))
-        manualUntil = nil
         refresh()
     }
     func resume() { pausedUntil = nil; refresh() }
@@ -265,7 +360,8 @@ import AgentSentinelCore
         }
     }
 
-    func quit() { displayActivity.release(); lid.release(); power.setHolding(false); DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { NSApp.terminate(nil) } }
+    func resumeAutomatic() { pausedUntil = nil; automatic = true }
+    func releaseAll() { finishing = true; timer?.invalidate(); displayActivity.release(); lid.release(); power.setHolding(false) }
     func openWiFi() {
         if let url = URL(string: "x-apple.systempreferences:com.apple.wifi-settings-extension") { NSWorkspace.shared.open(url) }
     }

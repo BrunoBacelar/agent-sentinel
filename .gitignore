@@ -4,6 +4,7 @@
 **/work/
 **/.DS_Store
 **/.env*
+**/.wrangler/
 **/*.tar.gz
 **/.openai/*
 !**/.openai/hosting.json

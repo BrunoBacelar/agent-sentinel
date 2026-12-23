@@ -50,16 +50,14 @@
 "integrations.title" = "Connect real work";
 "integrations.body" = "The app finds installed agents and configures their events, preserving existing hooks and keeping backups.";
 "integrations.command" = "Example: track a command";
-"integrations.privacy" = "Only state metadata and the project name are stored. Signals without renewal become uncertain after 15 minutes. Tracked commands renew their state until they finish.";
+"integrations.privacy" = "Only state metadata and the project name are stored. A signal that is not renewed lasts up to 90 minutes during a tool and up to 30 between tools, or 15 if the agent's process cannot be identified. Tracked commands renew their state until they finish.";
 "integrations.folder" = "Open event folder";
 "activity.body" = "Events from this app run. No conversation content.";
 "activity.empty" = "No activity yet";
 "inbox.error" = "Could not read the event folder.";
 "about.version" = "Version %@";
 "about.body" = "A native utility to track agents and keep your Mac awake only while needed.";
-"commerce.title" = "Direct distribution · Polar";
-"commerce.body" = "Seven-day Pro trial, no card. Lifetime: €15; annual: €5/year; up to two Macs per license. Direct purchase through Polar.";
-"about.privacy" = "Local operation. No account, telemetry or conversation reading. The system monitors the network path; this does not guarantee Internet access.";
+"about.privacy" = "Local operation. No account or telemetry. Conversations are not stored or sent. The system monitors the network path; this does not guarantee Internet access.";
 "settings.connection" = "Connection";
 "integrations.automatic" = "Automatically configure detected agents";
 "integrations.scan" = "Find agents now";
@@ -95,10 +93,10 @@
 "hotspot.connected" = "Connected to backup hotspot";
 "hotspot.connecting" = "Switching networks…";
 "hotspot.manual" = "Manual change detected · automation suspended";
-"hotspot.exhausted" = "Hotspot unavailable · retrying automatically within 5 minutes";
+"hotspot.exhausted" = "Hotspot unavailable · the app will retry by itself";
 "hotspot.error" = "Could not check or switch the connection";
 "hotspot.saved" = "Password saved in Keychain";
-"hotspot.explanation" = "The hotspot must be available and uses mobile data. The app checks connectivity using an Apple address and may request location access to identify Wi-Fi. It returns to the preferred network after 60 seconds of availability, respecting manual changes. Switching networks can interrupt agent connections.";
+"hotspot.explanation" = "The hotspot must be available and uses mobile data. The app checks connectivity using an Apple address and, if that fails, a Cloudflare one. It may request location access to identify Wi-Fi. It returns to the previous network only if the app itself switched to the hotspot; if you joined it, the app leaves you there. Switching networks can interrupt agent connections.";
 "hotspot.primaryPassword" = "Preferred Wi-Fi password (optional)";
 
 "hotspot.failure.1" = "Wi-Fi is off. Turn it on to allow network switching.";
@@ -134,7 +132,6 @@
 
 "lid.limit" = "Eight-hour limit reached";
 
-"lid.limitBody" = "Closed-lid protection reached eight hours. Check ventilation, temperature and power before continuing.";
 
 "lid.continue" = "I checked my Mac · continue for eight hours";
 
@@ -164,3 +161,43 @@
 "hotspot.currentWiFi" = "Current Wi-Fi";
 "hotspot.noCurrentWiFi" = "Identifying current Wi-Fi…";
 "hotspot.followCurrent" = "Automatically follows the network your Mac is connected to. If it fails during work, tries the hotspot. Never uses the hotspot as the return network.";
+"outlook.safe" = "You can close the lid";
+"outlook.risk" = "Don’t close the lid";
+"outlook.resting" = "No active work";
+"outlook.restingBody" = "Your Mac can sleep. Protection turns on when an agent starts.";
+"outlook.suspended" = "Not protected";
+"outlook.preparing" = "Turning protection on…";
+"outlook.lidOpenBody" = "Keep the lid open.";
+"outlook.resolve" = "Fix now";
+"outlook.lid" = "Lid";
+"outlook.lidRow" = "Lid closed";
+"lid.row.safe" = "Protected";
+"lid.row.risk" = "Not protected";
+"lid.row.ready" = "Ready";
+"lid.row.off" = "Off";
+"lid.safety" = "Stopped by low battery or heat";
+"lid.updating" = "Updating the service…";
+"risk.approval" = "macOS has not authorized the lid service yet. Your Mac will sleep if you close it.";
+"risk.limit" = "The lid was closed for eight hours in a row. Confirm to continue.";
+"risk.service" = "The lid service did not respond. Your Mac will sleep if you close it.";
+"risk.battery" = "Battery is at the minimum. Connect the charger to continue.";
+"risk.thermal" = "Your Mac is too hot. Protection returns when it cools down.";
+"risk.power" = "macOS refused power protection.";
+"slept.title" = "Your Mac slept during work";
+"slept.one" = "It slept at %@ with %d agent working.";
+"slept.many" = "It slept at %@ with %d agents working.";
+"quit.title" = "Quit Agent Sentinel?";
+"quit.body" = "Agents lose protection until you open the app again or restart your Mac.";
+"quit.cancel" = "Stay protected";
+"action.close" = "Close window";
+"battery.row" = "Battery";
+"battery.none" = "No battery";
+"battery.floor" = "%d%%, stops at %d%%";
+"battery.charging" = "%d%%, plugged in";
+"network.row" = "Network";
+"hotspot.unverified" = "Primary connection available · backup not confirmed yet";
+"lid.row.blocked" = "Your Mac will not sleep";
+"risk.safety" = "Protection stopped because of low battery or heat. Connect the charger or let your Mac cool down.";
+"lid.external" = "Kept by another app";
+"hotspot.passwordMissing" = "Hotspot password missing · save it in Settings";
+"hotspot.primaryPasswordMissing" = "Without the main Wi-Fi password the app cannot return by itself · save it in Settings";

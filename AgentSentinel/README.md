@@ -1,8 +1,8 @@
-# Agent Sentinel — 1.0.5
+# Agent Sentinel — 1.0.6
 
 Aplicação macOS de barra de menus, com interface **nativa**, ícone do Olho e interface PT/EN/ES. Todas as funcionalidades são gratuitas, sem trial, licenças de ativação, subscrição ou limite de Macs.
 
-[Download 1.0.5](https://github.com/BrunoBacelar/agent-sentinel-releases/releases/download/v1.0.5/Agent-Sentinel-1.0.5-macos-arm64.zip) · [Notas da versão](RELEASE-NOTES-1.0.5.md)
+[Download 1.0.6](https://github.com/BrunoBacelar/agent-sentinel-releases/releases/download/v1.0.6/Agent-Sentinel-1.0.6-macos-arm64.zip) · [Notas da versão](RELEASE-NOTES-1.0.6.md)
 
 ## O que mudou desde a 1.0.3
 
@@ -30,7 +30,7 @@ A configuração automática preserva hooks alheios e cria backups privados. Rem
 - Claude Code: `~/.claude/settings.json`.
 - Cursor: `~/.cursor/hooks.json`.
 
-A app recebe eventos locais de atividade e não lê o conteúdo das conversas ou do código. Não considera uma app aberta como prova de trabalho. Sessões e atividade ficam em memória; eventos são processados e eliminados. Preferências são persistidas e palavras-passe ficam no Porta-chaves. O cliente gratuito não lê chaves de licenciamento antigas nem envia pedidos de trial ou ativação.
+A app recebe eventos locais de atividade. Os eventos dos agentes podem incluir texto do pedido ou de ficheiros; a app usa apenas os metadados e não guarda nem envia esse conteúdo. Não considera uma app aberta como prova de trabalho. Os eventos são eliminados depois de lidos. O estado das sessões (agente, identificador, projeto, estado, horas, número do processo e ferramentas abertas) fica num ficheiro local, `sessions.json`, para ser recuperado se a app reabrir. O histórico de atividade fica só em memória. Preferências são persistidas e palavras-passe ficam no Porta-chaves. O cliente gratuito não lê chaves de licenciamento antigas nem envia pedidos de trial ou ativação.
 
 ## Acompanhar comandos
 
@@ -40,7 +40,7 @@ A app recebe eventos locais de atividade e não lê o conteúdo das conversas ou
 ./dist/bin/agent-sentinel doctor
 ```
 
-`run` envia sinais de atividade a cada 15 segundos enquanto o comando corre. Os sinais recebidos apenas por hooks expiram após 15 minutos sem renovação; chamadas longas sem novos eventos podem perder proteção. Envolver uma sessão interativa inteira também protege os períodos de espera dessa sessão, pelo que hooks são preferíveis para distinguir cada turno.
+`run` envia sinais de atividade a cada 15 segundos enquanto o comando corre. Os sinais recebidos apenas por hooks valem, enquanto o processo do agente existir, até 90 minutos durante uma ferramenta ou tarefa em segundo plano e até 30 minutos entre ferramentas. Se o processo não puder ser identificado, valem 15 minutos. Chamadas ainda mais longas sem novos eventos podem perder proteção. Envolver uma sessão interativa inteira também protege os períodos de espera dessa sessão, pelo que hooks são preferíveis para distinguir cada turno.
 
 Estados de evento: `working`, `waiting`, `completed`, `interrupted`, `failed`. Não colocar segredos no motivo visível.
 
@@ -54,13 +54,13 @@ A definição de repouso é global e pode afetar o repouso explícito enquanto a
 
 Só inicia mudanças de rede enquanto há trabalho protegido, com a opção ligada e sem Ethernet. O hotspot tem de estar visível e ter dados móveis funcionais. A app não ativa remotamente um hotspot invisível.
 
-As tentativas são limitadas e espaçadas; a disponibilidade estável da rede de origem permite o regresso. O Wi-Fi atual é aprendido automaticamente, incluindo quando não há tarefas protegidas. O teste de Internet usa HTTPS para `captive.apple.com/hotspot-detect.html`. Credenciais empresariais/802.1X não estão qualificadas. Recuperar a rede não garante que um agente retome automaticamente uma tarefa interrompida.
+As tentativas são espaçadas e continuam enquanto houver trabalho. A app só regressa à rede de origem se foi ela a mudar para o hotspot; se o utilizador se ligou, fica nele. O Wi-Fi atual é aprendido automaticamente, incluindo quando não há tarefas protegidas. O teste de Internet usa HTTPS para `captive.apple.com/hotspot-detect.html` e, se esse falhar, para `cp.cloudflare.com/generate_204`. Credenciais empresariais/802.1X não estão qualificadas. Recuperar a rede não garante que um agente retome automaticamente uma tarefa interrompida.
 
 ## Validação
 
-Na preparação da 1.0.5 passaram **41 testes**, a compilação de distribuição, verificação de assinatura, teste de arranque nos três idiomas e self-test do serviço sem alterações ao sistema.
+Na preparação da 1.0.6 passaram **94 testes**, a compilação de distribuição, verificação de assinatura, teste de arranque nos três idiomas e self-test do serviço sem alterações ao sistema.
 
-O serviço foi instalado e observado em execução neste Mac. No ensaio de 2 de dezembro, o registo continuou com a tampa fechada e a proteção foi libertada após eventos de conclusão. Não foi comprovada uma troca para hotspot iniciada pela app, pois esta já não detetava trabalho protegido quando a ligação falhou. Continuam por qualificar a recuperação completa de Internet, compatibilidade noutros Macs, funcionamento universal em bateria/sem monitor externo e tarefas reais do Cursor.
+Na 1.0.6, o serviço arrancou e manteve a proteção durante o trabalho de agentes num Mac ligado a monitor e corrente; a tampa fechada em bateria e sem monitor ainda não foi comprovada com esta versão. No ensaio de 2 de dezembro, com uma versão anterior, o registo continuou com a tampa fechada e a proteção foi libertada após eventos de conclusão. Não foi comprovada uma troca para hotspot iniciada pela app, pois esta já não detetava trabalho protegido quando a ligação falhou. Continuam por qualificar a recuperação completa de Internet, compatibilidade noutros Macs, funcionamento universal em bateria/sem monitor externo e tarefas reais do Cursor.
 
 ## Desenvolvimento
 
@@ -69,7 +69,7 @@ Requer Xcode com Swift 6.0+; alvo mínimo macOS 14 em Apple Silicon.
 ```sh
 swift test
 zsh scripts/build-app.sh
-python3 scripts/verify-release.py dist/Agent-Sentinel-1.0.5-macos-arm64.zip
+python3 scripts/verify-release.py dist/Agent-Sentinel-1.0.6-macos-arm64.zip
 ```
 
 `AGENT_SENTINEL_STAGING_DIR` escolhe uma pasta local para assinar e empacotar sem metadados de sincronização. `AGENT_SENTINEL_SIGNING_IDENTITY` escolhe uma identidade disponível; sem ela, usa assinatura ad hoc. O build não instala o serviço nem altera redes.

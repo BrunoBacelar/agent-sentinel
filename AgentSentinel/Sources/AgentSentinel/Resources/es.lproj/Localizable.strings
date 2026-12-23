@@ -50,16 +50,14 @@
 "integrations.title" = "Conectar trabajo real";
 "integrations.body" = "La app detecta los agentes instalados y configura sus eventos, conservando los hooks existentes y guardando copias de seguridad.";
 "integrations.command" = "Ejemplo: seguir un comando";
-"integrations.privacy" = "Solo se guardan metadatos de estado y el nombre del proyecto. Las señales sin renovación pasan a estado incierto tras 15 minutos. Los comandos seguidos renuevan su estado hasta terminar.";
+"integrations.privacy" = "Solo se guardan metadatos de estado y el nombre del proyecto. Una señal sin renovar vale hasta 90 minutos durante una herramienta y hasta 30 entre herramientas; 15 si no se identifica el proceso del agente. Los comandos seguidos renuevan su estado hasta terminar.";
 "integrations.folder" = "Abrir carpeta de eventos";
 "activity.body" = "Eventos de esta ejecución de la app. Sin contenido de conversaciones.";
 "activity.empty" = "Todavía sin actividad";
 "inbox.error" = "No se pudo leer la carpeta de eventos.";
 "about.version" = "Versión %@";
 "about.body" = "Una utilidad nativa para seguir agentes y mantener el Mac despierto solo cuando sea necesario.";
-"commerce.title" = "Distribución directa · Polar";
-"commerce.body" = "Prueba Pro de siete días, sin tarjeta. Vitalicio: 15 €; anual: 5 €/año; hasta dos Macs por licencia. Compra directa a través de Polar.";
-"about.privacy" = "Funcionamiento local. Sin cuenta, telemetría ni lectura de conversaciones. El sistema observa la ruta de red; esto no garantiza acceso a Internet.";
+"about.privacy" = "Funcionamiento local. Sin cuenta ni telemetría. Las conversaciones no se guardan ni se envían. El sistema observa la ruta de red; esto no garantiza acceso a Internet.";
 "settings.connection" = "Conexión";
 "integrations.automatic" = "Configurar automáticamente los agentes detectados";
 "integrations.scan" = "Buscar agentes ahora";
@@ -95,10 +93,10 @@
 "hotspot.connected" = "Conectado al punto de acceso de respaldo";
 "hotspot.connecting" = "Cambiando de red…";
 "hotspot.manual" = "Cambio manual detectado · automatización suspendida";
-"hotspot.exhausted" = "Punto de acceso no disponible · nuevo intento automático en 5 minutos";
+"hotspot.exhausted" = "Punto de acceso no disponible · la app lo reintentará sola";
 "hotspot.error" = "No se pudo comprobar o cambiar la conexión";
 "hotspot.saved" = "Contraseña guardada en el Llavero";
-"hotspot.explanation" = "El punto de acceso debe estar disponible y usa datos móviles. La app comprueba la conectividad con una dirección de Apple y puede solicitar ubicación para identificar el Wi-Fi. Vuelve a la red preferida tras 60 segundos de disponibilidad, respetando los cambios manuales. Cambiar de red puede interrumpir las conexiones de los agentes.";
+"hotspot.explanation" = "El punto de acceso debe estar disponible y usa datos móviles. La app comprueba la conectividad con una dirección de Apple y, si falla, con una de Cloudflare. Puede solicitar ubicación para identificar el Wi-Fi. Solo vuelve a la red anterior si fue la propia app la que cambió al punto de acceso; si te conectaste tú, no te saca de ahí. Cambiar de red puede interrumpir las conexiones de los agentes.";
 "hotspot.primaryPassword" = "Contraseña del Wi-Fi preferido (opcional)";
 
 "hotspot.failure.1" = "El Wi-Fi está apagado. Actívalo para permitir el cambio de red.";
@@ -134,7 +132,6 @@
 
 "lid.limit" = "Límite de ocho horas alcanzado";
 
-"lid.limitBody" = "La protección con la tapa cerrada alcanzó ocho horas. Comprueba ventilación, temperatura y alimentación antes de continuar.";
 
 "lid.continue" = "He comprobado el Mac · continuar ocho horas";
 
@@ -164,3 +161,43 @@
 "hotspot.currentWiFi" = "Wi-Fi actual";
 "hotspot.noCurrentWiFi" = "Identificando el Wi-Fi actual…";
 "hotspot.followCurrent" = "Sigue automáticamente la red a la que está conectado el Mac. Si falla durante el trabajo, intenta el hotspot. Nunca usa el hotspot como red de regreso.";
+"outlook.safe" = "Puedes cerrar la tapa";
+"outlook.risk" = "No cierres la tapa";
+"outlook.resting" = "Sin trabajo activo";
+"outlook.restingBody" = "El Mac puede suspenderse. La protección se activa sola cuando empieza un agente.";
+"outlook.suspended" = "Sin protección";
+"outlook.preparing" = "Activando la protección…";
+"outlook.lidOpenBody" = "Mantén la tapa abierta.";
+"outlook.resolve" = "Resolver ahora";
+"outlook.lid" = "Tapa";
+"outlook.lidRow" = "Tapa cerrada";
+"lid.row.safe" = "Protegida";
+"lid.row.risk" = "No protegida";
+"lid.row.ready" = "Lista";
+"lid.row.off" = "Desactivada";
+"lid.safety" = "Detenida por batería baja o temperatura";
+"lid.updating" = "Actualizando el servicio…";
+"risk.approval" = "macOS aún no autorizó el servicio de la tapa. El Mac se suspenderá si la cierras.";
+"risk.limit" = "La tapa estuvo cerrada ocho horas seguidas. Confirma para continuar.";
+"risk.service" = "El servicio de la tapa no respondió. El Mac se suspenderá si la cierras.";
+"risk.battery" = "Batería en el mínimo. Conecta el cargador para continuar.";
+"risk.thermal" = "El Mac está demasiado caliente. La protección vuelve cuando se enfríe.";
+"risk.power" = "macOS rechazó la protección de energía.";
+"slept.title" = "El Mac se suspendió con trabajo a medias";
+"slept.one" = "Se suspendió a las %@ con %d agente trabajando.";
+"slept.many" = "Se suspendió a las %@ con %d agentes trabajando.";
+"quit.title" = "¿Salir de Agent Sentinel?";
+"quit.body" = "Los agentes quedan sin protección hasta que vuelvas a abrir la app o reinicies el Mac.";
+"quit.cancel" = "Seguir protegido";
+"action.close" = "Cerrar ventana";
+"battery.row" = "Batería";
+"battery.none" = "Sin batería";
+"battery.floor" = "%d%%, se detiene al %d%%";
+"battery.charging" = "%d%%, conectado";
+"network.row" = "Red";
+"hotspot.unverified" = "Conexión principal disponible · respaldo sin confirmar";
+"lid.row.blocked" = "El Mac no se suspende";
+"risk.safety" = "La protección se detuvo por batería baja o temperatura. Conecta el cargador o deja que el Mac se enfríe.";
+"lid.external" = "Mantenida por otra app";
+"hotspot.passwordMissing" = "Falta la contraseña del punto de acceso · guárdala en Ajustes";
+"hotspot.primaryPasswordMissing" = "Sin la contraseña del Wi-Fi principal la app no vuelve sola · guárdala en Ajustes";

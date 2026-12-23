@@ -16,26 +16,26 @@ struct AuditRegressionTests {
     }
     @Test func continuousBudgetNeedsExplicitConfirmationEvenAfterRequestsStop() {
         var budget = ContinuousHoldBudget()
-        let result4 = budget.allows(requested: true, uptime: 100)
+        let result4 = budget.allows(requested: true, lidClosed: true, uptime: 100)
         #expect(result4)
-        let result5 = budget.allows(requested: true, uptime: 100 + 8 * 3600 - 1)
+        let result5 = budget.allows(requested: true, lidClosed: true, uptime: 100 + 8 * 3600 - 1)
         #expect(result5)
-        let result6 = !budget.allows(requested: true, uptime: 100 + 8 * 3600)
+        let result6 = !budget.allows(requested: true, lidClosed: true, uptime: 100 + 8 * 3600)
         #expect(result6)
-        let result7 = !budget.allows(requested: false, uptime: 101 + 8 * 3600)
+        let result7 = !budget.allows(requested: false, lidClosed: true, uptime: 101 + 8 * 3600)
         #expect(result7)
-        let result8 = !budget.allows(requested: true, uptime: 102 + 8 * 3600)
+        let result8 = !budget.allows(requested: true, lidClosed: true, uptime: 102 + 8 * 3600)
         #expect(result8)
         budget.confirm(uptime: 103 + 8 * 3600)
-        let result9 = budget.allows(requested: true, uptime: 104 + 8 * 3600)
+        let result9 = budget.allows(requested: true, lidClosed: true, uptime: 104 + 8 * 3600)
         #expect(result9)
     }
     @Test func restoredBudgetDoesNotRestartItsEightHours() {
         var budget = ContinuousHoldBudget(startedAt: 100)
-        let permitted = budget.allows(requested: true, uptime: 100 + 8 * 3600)
+        let permitted = budget.allows(requested: true, lidClosed: true, uptime: 100 + 8 * 3600)
         #expect(!permitted)
         var blocked = ContinuousHoldBudget(requiresConfirmation: true)
-        let restarted = blocked.allows(requested: true, uptime: 100)
+        let restarted = blocked.allows(requested: true, lidClosed: true, uptime: 100)
         #expect(!restarted)
     }
     @Test func heldSystemSettingIsReadAgain() throws {

@@ -22,35 +22,81 @@ struct Options {
     }
 }
 
-func emit(agent: String, session: String, state: SessionState, project: String, lease: TimeInterval = 900) throws {
-    try EventInbox.write(AgentEvent(agent: agent, sessionID: session, state: state, project: project, leaseSeconds: lease))
+func emit(agent: String, session: String, state: SessionState, project: String, lease: TimeInterval = 900, pid: Int32? = nil, startedTool: String? = nil, finishedTool: String? = nil, actor: String? = nil) throws {
+    try EventInbox.write(AgentEvent(agent: agent, sessionID: session, state: state, project: project, leaseSeconds: lease, pid: pid, startedTool: startedTool, finishedTool: finishedTool, actor: actor))
+}
+
+/// A closed app cannot protect anything. Work signals reopen it unless the user quit it.
+/// Returns false when the event has no reader, so it is not left to pile up in the inbox.
+func ensureAppIsOpen() -> Bool {
+    let presence = AppPresence()
+    if presence.isRunning { return true }
+    if presence.userQuit { return false }
+    let app = Bundle.main.executableURL?.resolvingSymlinksInPath()
+        .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+    guard let app, app.pathExtension == "app" else { return true }
+    try? EventInbox.prepare()
+    if presence.shouldRelaunch() {
+        let launcher = Process()
+        launcher.executableURL = URL(fileURLWithPath: "/usr/bin/open")
+        launcher.arguments = ["-g", app.path]
+        launcher.standardInput = FileHandle.nullDevice
+        launcher.standardOutput = FileHandle.nullDevice
+        launcher.standardError = FileHandle.nullDevice
+        try? launcher.run()
+    }
+    return true
+}
+
+func hasPendingWork(_ payload: [String: Any]) -> Bool {
+    if !((payload["background_tasks"] as? [Any] ?? []).isEmpty) { return true }
+    return (payload["session_crons"] as? [[String: Any]] ?? []).contains {
+        WakeupSchedule.isDue($0["schedule"] as? String ?? "", within: AgentEvent.longestLease)
+    }
 }
 
 func hook(_ options: Options) throws {
-    let data = FileHandle.standardInput.readData(ofLength: 65_537)
-    guard data.count <= 65_536, let payload = try JSONSerialization.jsonObject(with: data) as? [String: Any] else { throw CLIError.invalid("Invalid hook payload") }
+    // Prompts and edited files arrive inside the payload; dropping a large one would lose a work signal.
+    let limit = 64 * 1024 * 1024
+    let data = FileHandle.standardInput.readData(ofLength: limit + 1)
+    guard data.count <= limit, let payload = try JSONSerialization.jsonObject(with: data) as? [String: Any] else { throw CLIError.invalid("Invalid hook payload") }
     let name = options.values["agent"] ?? "Agent"
     let event = options.values["event"] ?? payload["hook_event_name"] as? String ?? ""
     guard let session = payload["session_id"] as? String ?? payload["conversation_id"] as? String, !session.isEmpty else { throw CLIError.invalid("Hook requires a session identifier") }
     let state: SessionState
+    var lease = AgentEvent.turnLease
     switch event {
-    case "UserPromptSubmit", "PreToolUse", "PostToolUse", "beforeSubmitPrompt", "beforeShellExecution", "afterShellExecution", "beforeMCPExecution", "afterMCPExecution": state = .working
+    case "PostToolUseFailure" where payload["is_interrupt"] as? Bool == true: state = .interrupted
+    case "UserPromptSubmit", "PreToolUse", "PostToolUse", "PostToolUseFailure", "beforeSubmitPrompt", "beforeShellExecution", "afterShellExecution", "beforeMCPExecution", "afterMCPExecution": state = .working
     case "PermissionRequest": state = .waiting
+    // The turn ended, but its background work (builds, tests, subagents, scheduled wakeups) is still due.
+    case "Stop" where hasPendingWork(payload), "Interrupt" where hasPendingWork(payload): state = .working; lease = AgentEvent.longestLease
     case "Stop", "stop", "SessionEnd", "sessionEnd": state = .completed
     case "Interrupt": state = .interrupted
     case "StopFailure": state = .failed
     case "Notification":
-        guard ["permission_prompt", "idle_prompt"].contains(payload["notification_type"] as? String ?? "") else { return }
+        // idle_prompt arrives a minute after the work ended and would switch protection back on.
+        guard payload["notification_type"] as? String == "permission_prompt" else { return }
         state = .waiting
     default: return
     }
     let project = (payload["cwd"] as? String).map { URL(fileURLWithPath: $0).lastPathComponent } ?? ""
-    try emit(agent: name, session: session, state: state, project: project)
+    guard ProcessInfo.processInfo.environment["AGENT_SENTINEL_EVENT_DIR"] != nil || state != .working || ensureAppIsOpen() else { return }
+    // A tool can stay silent for as long as a build or a test suite takes.
+    if ["PreToolUse", "beforeShellExecution", "beforeMCPExecution"].contains(event) { lease = AgentEvent.longestLease }
+    // A subagent reports its own tools, so the call that waits for it is not one more.
+    let delegates = ["Agent", "Task"].contains(payload["tool_name"] as? String ?? "")
+    let pid = AgentProcess.current()
+    try emit(agent: name, session: session, state: state, project: project, lease: pid == nil ? 900 : lease, pid: pid,
+             startedTool: event == "PreToolUse" && !delegates ? payload["tool_use_id"] as? String : nil,
+             finishedTool: event.hasPrefix("PostToolUse") ? payload["tool_use_id"] as? String : nil,
+             actor: payload["agent_id"] as? String)
 }
 
 func run(_ options: Options) throws -> Int32 {
     guard let executable = options.command.first else { throw CLIError.invalid("run requires -- command [arguments]") }
     let session = UUID().uuidString
+    _ = ensureAppIsOpen()
     let agent = options.values["agent"] ?? "Command"
     let reason = options.values["reason"] ?? URL(fileURLWithPath: executable).lastPathComponent
     let child = Process()
@@ -76,7 +122,7 @@ func run(_ options: Options) throws -> Int32 {
     let heartbeatQueue = DispatchQueue(label: "app.agentsentinel.cli-heartbeat")
     let heartbeat = DispatchSource.makeTimerSource(queue: heartbeatQueue)
     heartbeat.schedule(deadline: .now() + 15, repeating: 15)
-    heartbeat.setEventHandler { try? emit(agent: agent, session: session, state: .working, project: reason, lease: 90) }
+    heartbeat.setEventHandler { _ = ensureAppIsOpen(); try? emit(agent: agent, session: session, state: .working, project: reason, lease: 90) }
     heartbeat.resume()
     child.waitUntilExit()
     heartbeat.cancel()
@@ -100,7 +146,7 @@ agent-sentinel agents --action remove --agent claude
 
 States: working, waiting, completed, interrupted, failed.
 Open Agent Sentinel.app to receive events and manage idle-sleep protection.
-Hook-only work signals expire after 15 minutes without a new event.
+Hook-only work signals expire when the agent exits, or after 90 minutes inside a tool and 30 minutes between tools.
 The run wrapper renews its signal while the child process runs.
 Closed-lid mode requires authorization of the bundled system service.
 Hotspot fallback requires network selection and Wi-Fi permissions in the app.
@@ -114,6 +160,7 @@ do {
     case "run": exit(try run(options))
     case "event":
         guard let agent = options.values["agent"], let session = options.values["session"], let raw = options.values["state"], let state = SessionState(rawValue: raw) else { throw CLIError.invalid("event requires --agent, --session and valid --state") }
+        if state == .working { _ = ensureAppIsOpen() }
         try emit(agent: agent, session: session, state: state, project: options.values["reason"] ?? "")
     case "hook": try hook(options)
     case "agents":
@@ -128,7 +175,7 @@ do {
         for agent in manager.detect() { print("\(agent.id.title): installed=\(agent.installed) configured=\(agent.configured)") }
     case "doctor":
         try EventInbox.prepare()
-        print("Event inbox: \(EventInbox.directory.path)\nWritable: \(FileManager.default.isWritableFile(atPath: EventInbox.directory.path))\nClosed-lid service: bundled; check system authorization in app\nHotspot switching: opt-in; configure in app\nPayments: configured through the application")
+        print("Event inbox: \(EventInbox.directory.path)\nWritable: \(FileManager.default.isWritableFile(atPath: EventInbox.directory.path))\nClosed-lid service: bundled; check system authorization in app\nHotspot switching: opt-in; configure in app")
     case "help", "--help", "-h": print(help)
     default: throw CLIError.invalid("Unknown command: \(verb)")
     }

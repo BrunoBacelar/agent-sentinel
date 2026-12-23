@@ -9,7 +9,7 @@ Changes since the previous public release, 1.0.3:
 - Display sleep works without detected tasks and preserves automatic, manual and paused modes. When task policy requires sleep protection, the app establishes it before switching displays off.
 - Reads pending task events before checking protection and clears outdated task warnings.
 - Display sleep no longer depends on the separate closed-lid service.
-- Preserves task protection, the Eye icon, nativa design and Portuguese, English and Spanish interfaces.
+- Preserves task protection, the Eye icon, native design and Portuguese, English and Spanish interfaces.
 
 Requirements: macOS 14 or later, Apple Silicon. Locally signed, without Apple notarization. Permissions may need approval again after an update.
 

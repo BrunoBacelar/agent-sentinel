@@ -23,20 +23,39 @@ public enum EventInbox {
         try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
     }
 
+    /// The longest lease an event can carry. Anything older cannot describe current work.
+    static let expiry = AgentEvent.longestLease
+    static let batch = 500
+    static let discardBatch = 5000
+
     /// Only this application's bounded local inbox is scanned; agent transcripts are never read.
-    public static func drain(from directory: URL = directory) throws -> [AgentEvent] {
-        let urls = try FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: [.fileSizeKey, .isRegularFileKey, .isSymbolicLinkKey])
+    /// Newest events come first, so a backlog can never hide what the agents are doing now.
+    public static func drain(from directory: URL = directory, now: Date = Date()) throws -> [AgentEvent] {
+        let keys: Set<URLResourceKey> = [.fileSizeKey, .isRegularFileKey, .isSymbolicLinkKey, .contentModificationDateKey]
+        let urls = try FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: Array(keys))
+        var fresh: [(url: URL, modified: Date, size: Int)] = []
+        var expired: [URL] = []
+        for url in urls where url.pathExtension == "json" {
+            guard let values = try? url.resourceValues(forKeys: keys),
+                  values.isRegularFile == true, values.isSymbolicLink != true else { continue }
+            let modified = values.contentModificationDate ?? now
+            if now.timeIntervalSince(modified) > expiry { expired.append(url) }
+            else { fresh.append((url, modified, values.fileSize ?? Int.max)) }
+        }
         var events: [AgentEvent] = []
-        for url in urls.filter({ $0.pathExtension == "json" }).sorted(by: { $0.lastPathComponent < $1.lastPathComponent }).prefix(250) {
-            guard let values = try? url.resourceValues(forKeys: [.fileSizeKey, .isRegularFileKey, .isSymbolicLinkKey]) else { continue }
-            guard values.isRegularFile == true, values.isSymbolicLink != true else { continue }
-            if (values.fileSize ?? Int.max) <= 65_536,
-               let data = try? Data(contentsOf: url), let event = try? JSONDecoder().decode(AgentEvent.self, from: data) {
+        for item in fresh.sorted(by: { $0.modified > $1.modified }).prefix(batch) {
+            if item.size <= 65_536, let data = try? Data(contentsOf: item.url),
+               let event = try? JSONDecoder().decode(AgentEvent.self, from: data) {
                 events.append(event)
             }
-            do { try FileManager.default.removeItem(at: url) }
-            catch { Logger(subsystem: "local.agentsentinel.app", category: "EventInbox").error("Unable to remove processed inbox file: \(String(describing: error), privacy: .private)") }
+            remove(item.url)
         }
+        expired.prefix(discardBatch).forEach(remove)
         return events.sorted { $0.timestamp < $1.timestamp }
+    }
+
+    private static func remove(_ url: URL) {
+        do { try FileManager.default.removeItem(at: url) }
+        catch { Logger(subsystem: "local.agentsentinel.app", category: "EventInbox").error("Unable to remove processed inbox file: \(String(describing: error), privacy: .private)") }
     }
 }

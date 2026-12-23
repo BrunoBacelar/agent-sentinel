@@ -3,6 +3,7 @@ import SwiftUI
 import AgentSentinelCore
 import ServiceManagement
 import Combine
+import OSLog
 
 final class SentinelPanel: NSPanel {
     override var canBecomeKey: Bool { true }
@@ -18,26 +19,84 @@ final class SentinelPanel: NSPanel {
     private var observation: AnyCancellable?
     func applicationDidFinishLaunching(_ notification: Notification) {
         guard let model else { return }
+        AppPresence().recordLaunch()
+        openAtLogin()
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         self.item = item
-        item.button?.image = NSImage(systemSymbolName: "eye", accessibilityDescription: "Agent Sentinel")
-        item.button?.image?.isTemplate = true
+        item.button?.imagePosition = .imageLeading
         item.button?.target = self
         item.button?.action = #selector(togglePanel)
         observation = model.objectWillChange.sink { [weak self] _ in
-            DispatchQueue.main.async { self?.item?.button?.toolTip = "Agent Sentinel — " + model.reasonText() }
+            DispatchQueue.main.async { self?.updateItem() }
         }
+        updateItem()
         let panel = SentinelPanel(contentRect: NSRect(origin: .zero, size: SentinelGlass.dashboardSize), styleMask: [.borderless], backing: .buffered, defer: false)
         panel.title = "Agent Sentinel"
         panel.isOpaque = false; panel.backgroundColor = .clear; panel.hasShadow = true
         panel.level = .popUpMenu; panel.isReleasedWhenClosed = false
         panel.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
         panel.appearance = NSAppearance(named: .darkAqua)
-        panel.contentViewController = SentinelGlass.host(GlassDashboard(model: model, openSettings: { [weak self] in self?.showSettings() }), size: SentinelGlass.dashboardSize)
+        panel.contentViewController = SentinelGlass.host(GlassDashboard(model: model, openSettings: { [weak self] in self?.showSettings() }, quit: { [weak self] in self?.requestQuit() }), size: SentinelGlass.dashboardSize)
         self.panel = panel
         if CommandLine.arguments.contains("--open-settings") { showSettings() }
         if CommandLine.arguments.contains("--visual-review") { showPanel(centered: true) }
     }
+    /// Protection that depends on remembering to open the app is not protection.
+    /// Asked only once: an item the user switched off or removed in System Settings is left alone.
+    private func openAtLogin() {
+        let key = "openAtLoginRegistered"
+        guard ProcessInfo.processInfo.environment["AGENT_SENTINEL_TEST_SUITE"] == nil,
+              Bundle.main.isInstalled, !UserDefaults.standard.bool(forKey: key) else { return }
+        do {
+            if ![.enabled, .requiresApproval].contains(SMAppService.mainApp.status) { try SMAppService.mainApp.register() }
+            UserDefaults.standard.set(true, forKey: key)
+        }
+        catch { Logger(subsystem: "local.agentsentinel.app", category: "Lifecycle").error("Login item failed: \(error.localizedDescription, privacy: .public)") }
+    }
+    /// The eye says whether the lid can be closed, without opening the panel.
+    private var shownOutlook: Outlook?
+    private func updateItem() {
+        guard let model, let button = item?.button else { return }
+        let tip = "Agent Sentinel: " + model.outlookTitle + ". " + model.reasonText()
+        if button.toolTip != tip { button.toolTip = tip; button.setAccessibilityLabel(tip) }
+        guard model.outlook != shownOutlook else { return }
+        shownOutlook = model.outlook
+        var symbol = "eye", dimmed = false, warning = false
+        switch model.outlook {
+        case .atRisk: symbol = "eye.trianglebadge.exclamationmark"; warning = true
+        case .resting: symbol = SentinelGlass.restingEye; dimmed = true
+        case .suspended: symbol = "eye.slash"; dimmed = true
+        // The plain open eye is kept for one meaning: the lid can be closed.
+        case .preparing, .awakeLidOpen: dimmed = true
+        case .safe: break
+        }
+        let image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
+        image?.isTemplate = true
+        button.image = image
+        button.appearsDisabled = dimmed
+        button.contentTintColor = warning ? .systemOrange : nil
+        button.attributedTitle = NSAttributedString(string: warning ? " " + model.l.text("outlook.lid") : "",
+            attributes: [.foregroundColor: NSColor.systemOrange, .font: NSFont.menuBarFont(ofSize: 12)])
+    }
+    /// Quitting is confirmed because the hooks then stop reopening the app.
+    func requestQuit() {
+        guard let model else { NSApp.terminate(nil); return }
+        panel?.orderOut(nil)
+        let alert = NSAlert()
+        alert.messageText = model.l.text("quit.title"); alert.informativeText = model.l.text("quit.body")
+        alert.addButton(withTitle: model.l.text("quit.cancel")); alert.addButton(withTitle: model.l.text("action.quit"))
+        NSApp.activate(ignoringOtherApps: true)
+        guard alert.runModal() == .alertSecondButtonReturn else { return }
+        AppPresence().recordUserQuit()
+        NSApp.terminate(nil)
+    }
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        model?.releaseAll()
+        // Give the release time to reach the service; otherwise it waits for the lease to expire.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { sender.reply(toApplicationShouldTerminate: true) }
+        return .terminateLater
+    }
+    func closeWindows() { panel?.orderOut(nil); setupWindow?.orderOut(nil) }
     @objc private func togglePanel() {
         if panel?.isVisible == true { panel?.orderOut(nil) } else { showPanel() }
     }
@@ -73,6 +132,10 @@ final class SentinelPanel: NSPanel {
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool { showSettings(); return false }
 }
 
+extension Bundle {
+    var isInstalled: Bool { bundleURL.resolvingSymlinksInPath().deletingLastPathComponent().path == "/Applications" }
+}
+
 @main struct AgentSentinelApp: App {
     @NSApplicationDelegateAdaptor(SentinelAppDelegate.self) private var delegate
     @StateObject private var model: WatchModel
@@ -104,6 +167,9 @@ final class SentinelPanel: NSPanel {
             }
             exit(0)
         }
+        // Two copies would take events from each other's inbox.
+        if ProcessInfo.processInfo.environment["AGENT_SENTINEL_TEST_SUITE"] == nil, let id = Bundle.main.bundleIdentifier,
+           NSRunningApplication.runningApplications(withBundleIdentifier: id).contains(where: { $0.processIdentifier != getpid() && !$0.isTerminated }) { exit(0) }
         let testDefaults = ProcessInfo.processInfo.environment["AGENT_SENTINEL_TEST_SUITE"].flatMap(UserDefaults.init(suiteName:))
         let model = WatchModel(defaults: testDefaults ?? .standard)
         _model = StateObject(wrappedValue: model)
@@ -111,11 +177,18 @@ final class SentinelPanel: NSPanel {
     }
 
     var body: some Scene {
-        Settings { PreferencesView(model: model) }
+        // A Settings scene opens its window on every launch, which now happens unattended at login.
+        // The app draws its own windows; this scene only provides the menus.
+        MenuBarExtra("Agent Sentinel", isInserted: .constant(false)) { EmptyView() }
             .commands {
                 CommandGroup(replacing: .appSettings) {
                     Button(model.l.text("settings.title")) { delegate.showSettings() }
                         .keyboardShortcut(",", modifiers: .command)
+                }
+                // Cmd+Q in Settings means "I am done here", not "stop protecting my agents".
+                CommandGroup(replacing: .appTermination) {
+                    Button(model.l.text("action.close")) { delegate.closeWindows() }
+                        .keyboardShortcut("q", modifiers: .command)
                 }
             }
     }
@@ -209,7 +282,7 @@ struct PreferencesView: View {
                 HStack {
                     Text(l.text("waiting.title")); Spacer()
                     Picker(l.text("waiting.title"), selection: $model.waitingMinutes) {
-                        ForEach([0, 1, 5, 10, 15], id: \.self) { minutes in Text(l.format("waiting.option", minutes)).tag(minutes) }
+                        ForEach([0, 1, 5, 10, 15, 30, 60], id: \.self) { minutes in Text(l.format("waiting.option", minutes)).tag(minutes) }
                     }.labelsHidden().pickerStyle(.menu).frame(width: 145)
                 }
                 HStack {
@@ -239,7 +312,7 @@ struct PreferencesView: View {
                 if model.closedLidEnabled && !model.lid.available {
                     Button(l.text("lid.authorize")) { model.lid.register(); model.lid.approve() }
                 }
-                if model.lid.statusKey == "lid.limit" {
+                if model.lid.state == .limit {
                     Button(l.text("lid.continue")) { model.lid.confirmContinuation() }
                 }
                 if model.lid.available { Button(l.text("lid.unregister")) { model.closedLidEnabled = false; model.lid.unregister() } }
@@ -264,8 +337,8 @@ struct PreferencesView: View {
                             Text(l.text(agent.configured ? "integrations.configured" : (agent.installed ? "integrations.detected" : "integrations.missing"))).font(.caption).foregroundStyle(.secondary)
                         }
                         Spacer()
-                        if agent.configured { Button(l.text("integrations.remove")) { model.removeIntegration(agent.id) }.controlSize(.small) }
-                        else if agent.installed { Button(l.text("integrations.configure")) { model.configureAgents() }.controlSize(.small) }
+                        if agent.installed, !agent.configured { Button(l.text("integrations.configure")) { model.configureIntegration(agent.id) }.controlSize(.small) }
+                        if agent.hasHooks { Button(l.text("integrations.remove")) { model.removeIntegration(agent.id) }.controlSize(.small) }
                     }.padding(16).background(.black.opacity(0.16), in: RoundedRectangle(cornerRadius: 18))
                 }
                 Text(l.text("integrations.command")).font(.caption)
@@ -298,6 +371,7 @@ struct PreferencesView: View {
                     TextField(l.text("hotspot.ssid"), text: Binding(get: { model.hotspot.hotspotSSID }, set: { model.hotspot.hotspotSSID = $0 }))
                 }
                 HotspotPasswordView(coordinator: model.hotspot, l: l)
+                HotspotPasswordView(coordinator: model.hotspot, l: l, primary: true)
                 Text(l.text(model.hotspot.statusKey)).font(.caption).foregroundStyle(.secondary)
                 if let error = model.hotspot.lastError { Text(error).font(.caption).foregroundStyle(.red).textSelection(.enabled) }
                 Button(l.text("hotspot.retry")) { model.hotspot.retry() }
@@ -335,8 +409,8 @@ struct PreferencesView: View {
             Text(l.format("about.version", LicenseManager.currentVersion)).foregroundStyle(.secondary)
             Text(l.text("about.body"))
             Divider()
-            Label(l.text("commerce.title"), systemImage: "creditcard")
-            Text(l.text("commerce.body")).font(.callout).foregroundStyle(.secondary)
+            Label(l.text("support.freeTitle"), systemImage: "gift")
+            Text(l.text("support.freeBody")).font(.callout).foregroundStyle(.secondary)
             Text(l.text("about.privacy")).font(.caption).foregroundStyle(.secondary)
             Spacer()
         }.padding(20)

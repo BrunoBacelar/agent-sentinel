@@ -9,7 +9,8 @@ public enum AgentKind: String, CaseIterable, Codable, Sendable, Identifiable {
     public var events: [String] {
         switch self {
         case .codex: return ["UserPromptSubmit", "PreToolUse", "PostToolUse", "PermissionRequest", "Stop", "Interrupt", "SessionEnd"]
-        case .claude: return ["UserPromptSubmit", "PreToolUse", "PostToolUse", "PermissionRequest", "Notification", "Stop", "StopFailure", "SessionEnd"]
+        // Claude Code has no "Interrupt" event and warns about unknown ones; PostToolUseFailure reports interruptions.
+        case .claude: return ["UserPromptSubmit", "PreToolUse", "PostToolUse", "PostToolUseFailure", "PermissionRequest", "Notification", "Stop", "StopFailure", "SessionEnd"]
         case .cursor: return ["beforeSubmitPrompt", "beforeShellExecution", "afterShellExecution", "beforeMCPExecution", "afterMCPExecution", "stop", "sessionEnd"]
         }
     }
@@ -18,7 +19,10 @@ public enum AgentKind: String, CaseIterable, Codable, Sendable, Identifiable {
 public struct DetectedAgent: Identifiable, Sendable {
     public var id: AgentKind
     public var installed: Bool
+    /// Every event of this version is hooked and none from another version is left.
     public var configured: Bool
+    /// There is something to remove, even if incomplete.
+    public var hasHooks: Bool
 }
 
 public enum IntegrationError: LocalizedError {
@@ -47,12 +51,22 @@ public struct IntegrationManager: Sendable {
                 || global.contains { FileManager.default.isExecutableFile(atPath: $0) }
                 || FileManager.default.fileExists(atPath: "/Applications/\(app)")
                 || FileManager.default.fileExists(atPath: home.appendingPathComponent("Applications/\(app)").path)
-            let data = try? Data(contentsOf: configURL(agent))
-            let configured = data.flatMap { String(data: $0, encoding: .utf8) }?.contains(marker) == true
-            return DetectedAgent(id: agent, installed: installed, configured: configured)
+            let hooked = hookedEvents(agent)
+            return DetectedAgent(id: agent, installed: installed, configured: hooked == Set(agent.events), hasHooks: !hooked.isEmpty)
         }
     }
 
+    /// Events whose hooks in the agent's own configuration were written by this app.
+    private func hookedEvents(_ agent: AgentKind) -> Set<String> {
+        guard let data = try? Data(contentsOf: configURL(agent)),
+              let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let hooks = object["hooks"] as? [String: Any] else { return [] }
+        return Set(hooks.filter { _, groups in
+            (groups as? [[String: Any]] ?? []).contains { group in
+                ([group] + (group["hooks"] as? [[String: Any]] ?? [])).contains { ($0["command"] as? String ?? "").contains(marker) }
+            }
+        }.keys)
+    }
     public func configure(_ agent: AgentKind) throws { try change(agent, install: true) }
     public func remove(_ agent: AgentKind) throws { try change(agent, install: false) }
 

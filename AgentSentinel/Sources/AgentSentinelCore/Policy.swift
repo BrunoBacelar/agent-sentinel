@@ -13,6 +13,8 @@ public struct PolicyInput: Sendable {
     public var batteryFloor = 20
     public var criticalThermalState = false
     public var waitingGrace: TimeInterval = 300
+    /// The next turn often starts seconds after the last one ends: queued messages, loops, remote replies.
+    public var finishedGrace: TimeInterval = 0
     public init() {}
 }
 
@@ -39,8 +41,11 @@ public enum PolicyEngine {
         if let pause = input.pausedUntil, pause > now { return decision(false, .paused) }
         if active > 0 { return decision(true, .working) }
         if let manual = input.manualUntil, manual > now { return decision(true, .manual) }
+        // A failed turn, often a brief network loss, gets the same margin to be resumed remotely.
         let waiting = sessions.contains { session in
-            guard session.state == .waiting, let since = session.waitingSince else { return false }
+            if session.state == .completed { return now < session.updatedAt.addingTimeInterval(input.finishedGrace) }
+            guard let since = session.state == .failed ? session.updatedAt : session.waitingSince,
+                  session.state == .waiting || session.state == .failed else { return false }
             return now < since.addingTimeInterval(input.waitingGrace)
         }
         return waiting ? decision(true, .waiting) : decision(false, .idle)

@@ -2,8 +2,11 @@ import AppKit
 import SwiftUI
 
 enum SentinelGlass {
-    static let dashboardSize = NSSize(width: 382, height: 540)
+    static let dashboardSize = NSSize(width: 382, height: 604)
     static let accent = Color(red: 0.98, green: 0.65, blue: 0.43)
+    /// Not available on every supported macOS version.
+    static let restingEye = NSImage(systemSymbolName: "eye.half.closed", accessibilityDescription: nil) == nil ? "eye" : "eye.half.closed"
+    static let safe = Color(red: 0.50, green: 0.84, blue: 0.63)
     static let secondary = Color.white.opacity(0.75)
     static var backdrop: some View {
         LinearGradient(colors: [.white.opacity(0.035), .clear], startPoint: .topLeading, endPoint: .bottomTrailing)
@@ -83,6 +86,7 @@ struct GlassSection<Content: View>: View {
 struct GlassDashboard: View {
     @ObservedObject var model: WatchModel
     var openSettings: () -> Void
+    var quit: () -> Void
     @State private var showingSessions = false
     private var l: Localizer { model.l }
     var body: some View {
@@ -101,20 +105,20 @@ struct GlassDashboard: View {
                 Text(l.text("glass.protection")).font(.system(size: 13))
                 Spacer()
                 HStack(spacing: 3) {
-                    mode(l.text("glass.automatic"), selected: !model.isPaused) { model.resume() }
+                    mode(l.text("glass.automatic"), selected: !model.isPaused && model.automatic) { model.resumeAutomatic() }
                     mode(l.text("glass.paused"), selected: model.isPaused) { model.pause(minutes: 30) }
                 }.padding(3).background(.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 11))
             }
             Button { showingSessions.toggle() } label: {
                 VStack(spacing: 9) {
-                    Image(systemName: "eye").font(.system(size: 29, weight: .light))
-                        .foregroundStyle(SentinelGlass.accent).frame(width: 54, height: 54)
-                        .background(SentinelGlass.accent.opacity(0.08), in: Circle())
-                        .overlay(Circle().stroke(SentinelGlass.accent.opacity(0.35), lineWidth: 1))
-                    Text(l.text(model.powerActive ? "status.awake" : "status.ready"))
+                    Image(systemName: symbol).font(.system(size: 27, weight: .light))
+                        .foregroundStyle(tone).frame(width: 54, height: 54)
+                        .background(tone.opacity(0.1), in: Circle())
+                        .overlay(Circle().stroke(tone.opacity(0.4), lineWidth: 1))
+                    Text(model.outlookTitle)
                         .font(.system(size: 21, weight: .semibold, design: .rounded))
                     HStack(spacing: 6) {
-                        Text(model.reasonText()).multilineTextAlignment(.center)
+                        Text(model.outlookDetail).multilineTextAlignment(.center)
                         Image(systemName: "chevron.down").font(.system(size: 9, weight: .semibold))
                     }.font(.system(size: 11)).foregroundStyle(SentinelGlass.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -122,24 +126,26 @@ struct GlassDashboard: View {
                     .background(.black.opacity(0.19), in: RoundedRectangle(cornerRadius: 18))
                 .contentShape(RoundedRectangle(cornerRadius: 18))
             }.buttonStyle(.plain)
-                .accessibilityLabel(l.text(model.powerActive ? "status.awake" : "status.ready") + ", " + model.reasonText() + ", " + l.text("sessions.title"))
+                .accessibilityLabel(model.outlookTitle + ", " + model.outlookDetail + ", " + l.text("sessions.title"))
                 .popover(isPresented: $showingSessions, arrowEdge: .bottom) { sessionsList }
+            if model.canResolveRisk {
+                Button { model.resolveRisk() } label: {
+                    Text(l.text("outlook.resolve")).font(.system(size: 13, weight: .semibold))
+                        .frame(maxWidth: .infinity).padding(.vertical, 9)
+                        .foregroundStyle(Color(red: 0.25, green: 0.14, blue: 0.01))
+                        .background(SentinelGlass.accent, in: RoundedRectangle(cornerRadius: 11))
+                        .contentShape(Rectangle())
+                }.buttonStyle(.plain)
+            }
+            VStack(spacing: 7) {
+                row(l.text("outlook.lidRow"), lidText, tone: model.outlook == .safe ? SentinelGlass.safe : .white)
+                row(l.text("battery.row"), model.batteryText)
+                row(l.text("network.row"), l.text(model.hotspot.enabled ? model.hotspot.statusKey : model.networkKind))
+            }
+            Divider().overlay(.white.opacity(0.08))
             control(l.text("glass.followAgents"), icon: "square.stack.3d.up", value: $model.automatic)
             control(l.text("lid.enable"), icon: "laptopcomputer", value: $model.closedLidEnabled)
             control(l.text("glass.hotspot"), icon: "wifi", value: Binding(get: { model.hotspot.enabled }, set: { model.hotspot.enabled = $0 }))
-            HStack {
-                VStack(alignment: .leading, spacing: 4) {
-                    Label(model.hotspot.hotspotSSID.isEmpty ? l.text("hotspot.configure") : model.hotspot.hotspotSSID, systemImage: "iphone")
-                    if model.hotspot.enabled {
-                        Button(action: openSettings) {
-                            Text(l.text(model.hotspot.statusKey)).font(.system(size: 10))
-                                .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-                                .foregroundStyle(model.hotspot.statusKey == "hotspot.connected" || model.hotspot.statusKey == "hotspot.ready" ? SentinelGlass.secondary : SentinelGlass.accent)
-                        }.buttonStyle(.plain)
-                    }
-                }
-                Spacer()
-            }.font(.system(size: 11)).foregroundStyle(SentinelGlass.secondary)
             Button { model.sleepDisplays() } label: {
                 Label(l.text(model.preparingDisplaySleep ? "display.preparing" : "display.sleep"), systemImage: "display")
                     .frame(maxWidth: .infinity)
@@ -154,7 +160,7 @@ struct GlassDashboard: View {
                 Button(action: openSettings) { Label(l.text("settings.title"), systemImage: "slider.horizontal.3") }
                 Spacer()
                 Text(l.language.resolvedCode.prefix(2).uppercased()).font(.system(size: 11)).foregroundStyle(SentinelGlass.secondary)
-                Button { model.quit() } label: { Image(systemName: "power") }.accessibilityLabel(l.text("action.quit"))
+                Button(action: quit) { Image(systemName: "power") }.help(l.text("action.quit")).accessibilityLabel(l.text("action.quit"))
             }.buttonStyle(GlassButtonStyle())
         }.padding(20).frame(width: SentinelGlass.dashboardSize.width, height: SentinelGlass.dashboardSize.height)
             .toggleStyle(.switch).controlSize(.small).font(.system(size: 12))
@@ -176,7 +182,7 @@ struct GlassDashboard: View {
                         .background(.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 8))
                     Text(session.agent).lineLimit(1)
                     Spacer(minLength: 8)
-                    Text(l.text("state.\(session.state.rawValue)"))
+                    Text(model.stateText(session))
                         .font(.system(size: 11)).foregroundStyle(SentinelGlass.secondary)
                 }.font(.system(size: 12))
             }
@@ -185,6 +191,38 @@ struct GlassDashboard: View {
             .environment(\.locale, l.locale).background(SentinelGlass.backdrop)
     }
 
+    private var symbol: String {
+        switch model.outlook {
+        case .atRisk: return "exclamationmark.triangle"
+        case .suspended: return "eye.slash"
+        case .resting: return SentinelGlass.restingEye
+        default: return "eye"
+        }
+    }
+    private var tone: Color {
+        switch model.outlook {
+        case .safe: return SentinelGlass.safe
+        case .resting, .suspended: return SentinelGlass.secondary
+        default: return SentinelGlass.accent
+        }
+    }
+    private var lidText: String {
+        guard model.closedLidEnabled else { return l.text("lid.row.off") }
+        switch model.outlook {
+        case .safe: return l.text(model.lid.state == .external ? "lid.external" : "lid.row.safe")
+        case .atRisk: return l.text("lid.row.risk")
+        default:
+            if model.sleepBlocked { return l.text("lid.row.blocked") }
+            return l.text(model.lid.state == .ready || model.lid.state == .holding ? "lid.row.ready" : model.lid.statusKey)
+        }
+    }
+    private func row(_ title: String, _ value: String, tone: Color = .white) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text(title).foregroundStyle(SentinelGlass.secondary)
+            Spacer(minLength: 0)
+            Text(value).foregroundStyle(tone).multilineTextAlignment(.trailing).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+        }.font(.system(size: 12)).accessibilityElement(children: .combine)
+    }
     private func control(_ title: String, icon: String, value: Binding<Bool>) -> some View {
         HStack {
             Label(title, systemImage: icon)

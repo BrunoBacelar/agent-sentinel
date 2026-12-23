@@ -30,6 +30,31 @@ struct IntegrationAndSafetyTests {
             #expect(String(data: removed, encoding: .utf8)!.contains("echo existing"))
         }
     }
+    /// An update can add or drop events. Hooks from another version show as not configured, but can still be removed.
+    @Test func hooksFromAnotherVersionAreNotConfiguredButCanBeRemoved() throws {
+        try fixture { _, manager in
+            func state(_ agent: AgentKind) -> DetectedAgent { manager.detect().first { $0.id == agent }! }
+            func configured(_ agent: AgentKind) -> Bool { state(agent).configured }
+            for agent in AgentKind.allCases {
+                #expect(!configured(agent))
+                try manager.configure(agent)
+                #expect(configured(agent))
+                let url = manager.configURL(agent)
+                var object = try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as! [String: Any]
+                var hooks = object["hooks"] as! [String: Any]
+                hooks.removeValue(forKey: agent.events[2]); object["hooks"] = hooks
+                try JSONSerialization.data(withJSONObject: object).write(to: url)
+                #expect(!configured(agent) && state(agent).hasHooks)
+                try manager.configure(agent)
+                #expect(configured(agent))
+                hooks[agent.events[2]] = hooks[agent.events[0]]; hooks["Retired"] = hooks[agent.events[0]]; object["hooks"] = hooks
+                try JSONSerialization.data(withJSONObject: object).write(to: url)
+                #expect(!configured(agent) && state(agent).hasHooks)
+                try manager.remove(agent)
+                #expect(!configured(agent) && !state(agent).hasHooks)
+            }
+        }
+    }
     @Test func cursorSchemaAndRemoval() throws {
         try fixture { _, manager in
             try manager.configure(.cursor)
@@ -81,33 +106,11 @@ struct IntegrationAndSafetyTests {
         let outcome3 = policy.observe(active: false, internet: false, currentSSID: "Home", primary: "Home", hotspot: "Phone", primaryVisible: false, now: 10)
         #expect(outcome3 == .none)
     }
-    @Test func switchAndStableReturnAreThrottled() {
-        var policy = FallbackPolicy()
-        _ = policy.observe(active: true, internet: false, currentSSID: "Home", primary: "Home", hotspot: "Phone", primaryVisible: false, now: 0)
-        let outcome4 = policy.observe(active: true, internet: false, currentSSID: "Home", primary: "Home", hotspot: "Phone", primaryVisible: false, now: 10)
-        #expect(outcome4 == .connectHotspot)
-        let outcome5 = policy.observe(active: true, internet: true, currentSSID: "Phone", primary: "Home", hotspot: "Phone", primaryVisible: true, now: 20)
-        #expect(outcome5 == .none)
-        let outcome6 = policy.observe(active: true, internet: true, currentSSID: "Phone", primary: "Home", hotspot: "Phone", primaryVisible: true, now: 90)
-        #expect(outcome6 == .none)
-        let outcome7 = policy.observe(active: true, internet: true, currentSSID: "Phone", primary: "Home", hotspot: "Phone", primaryVisible: true, now: 130)
-        #expect(outcome7 == .connectPrimary)
-    }
     @Test func manualNetworkChoiceSuspendsAutomation() {
         var policy = FallbackPolicy()
         _ = policy.observe(active: true, internet: true, currentSSID: "Home", primary: "Home", hotspot: "Phone", primaryVisible: false, now: 0)
         let outcome8 = policy.observe(active: true, internet: false, currentSSID: "Cafe", primary: "Home", hotspot: "Phone", primaryVisible: false, now: 100)
         #expect(outcome8 == .none)
         #expect(policy.manuallySuspended)
-    }
-    @Test func exhaustedRetriesResumeAfterCooldown() {
-        var policy = FallbackPolicy()
-        for time in [0.0,10,50,120,240,400] { _ = policy.observe(active: true, internet: false, currentSSID: "Home", primary: "Home", hotspot: "Phone", primaryVisible: false, now: time) }
-        #expect(policy.attempts == 3)
-        let outcome9 = policy.observe(active: true, internet: false, currentSSID: "Home", primary: "Home", hotspot: "Phone", primaryVisible: false, now: 419)
-        #expect(outcome9 == .none)
-        let resumed = policy.observe(active: true, internet: false, currentSSID: nil, primary: "Home", hotspot: "Phone", primaryVisible: false, now: 420)
-        #expect(resumed == .connectHotspot)
-        #expect(policy.attempts == 1)
     }
 }

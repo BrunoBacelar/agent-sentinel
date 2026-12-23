@@ -2,9 +2,12 @@
 set -euo pipefail
 PROJECT_DIR="${0:A:h:h}"
 cd "$PROJECT_DIR"
-VERSION="$(<"$PROJECT_DIR/../VERSION")"
+VERSION="${AGENT_SENTINEL_VERSION:-$(<"$PROJECT_DIR/../VERSION")}"
 [[ "$VERSION" =~ '^[0-9]+\.[0-9]+\.[0-9]+$' ]] || { print -u2 "Invalid VERSION"; exit 1; }
-DIST_DIR="$PROJECT_DIR/dist"
+# macOS compares this number to decide whether an installed copy is newer.
+IFS=. read -r MAJOR MINOR PATCH <<< "$VERSION"
+BUILD_NUMBER=$((MAJOR * 10000 + MINOR * 100 + PATCH))
+DIST_DIR="${AGENT_SENTINEL_DIST_DIR:-$PROJECT_DIR/dist}"
 if [[ "${AGENT_SENTINEL_OWNER_BUILD:-0}" == "1" ]]; then DIST_DIR="$DIST_DIR/owner"; fi
 swift build -c release
 APP_DIR="${AGENT_SENTINEL_STAGING_DIR:-$PROJECT_DIR/work/signing}/Agent Sentinel.app"
@@ -50,7 +53,7 @@ cat > "$APP_DIR/Contents/Info.plist" <<PLIST
 <key>CFBundleExecutable</key><string>AgentSentinel</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleShortVersionString</key><string>$VERSION</string>
-<key>CFBundleVersion</key><string>17</string>
+<key>CFBundleVersion</key><string>$BUILD_NUMBER</string>
 <key>LSMinimumSystemVersion</key><string>14.0</string>
 <key>LSUIElement</key><true/>
 <key>CFBundleDevelopmentRegion</key><string>en</string>
@@ -67,13 +70,15 @@ xattr -dr com.apple.ResourceFork "$APP_DIR" 2>/dev/null || true
 if [[ -n "${AGENT_SENTINEL_SIGNING_IDENTITY:-}" ]]; then
     codesign --force --options runtime --timestamp --sign "$AGENT_SENTINEL_SIGNING_IDENTITY" "$APP_DIR/Contents/MacOS/AgentSentinelHelper"
     codesign --force --options runtime --timestamp --sign "$AGENT_SENTINEL_SIGNING_IDENTITY" "$APP_DIR/Contents/MacOS/agent-sentinel"
-    codesign --force --deep --options runtime --timestamp --sign "$AGENT_SENTINEL_SIGNING_IDENTITY" "$APP_DIR"
+    codesign --force --options runtime --entitlements Assets/AgentSentinel.entitlements --timestamp --sign "$AGENT_SENTINEL_SIGNING_IDENTITY" "$APP_DIR"
 else
     codesign --force --options runtime --sign - "$APP_DIR/Contents/MacOS/AgentSentinelHelper"
     codesign --force --options runtime --sign - "$APP_DIR/Contents/MacOS/agent-sentinel"
-    codesign --force --deep --options runtime --sign - "$APP_DIR"
+    codesign --force --options runtime --entitlements Assets/AgentSentinel.entitlements --sign - "$APP_DIR"
 fi
 codesign --verify --deep --strict "$APP_DIR"
+# Without it the hardened runtime never shows the Location prompt and Wi-Fi names stay hidden.
+codesign -d --entitlements - --xml "$APP_DIR" 2>/dev/null | grep -q personal-information.location
 "$APP_DIR/Contents/MacOS/AgentSentinel" --smoke-test
 "$APP_DIR/Contents/MacOS/AgentSentinelHelper" --self-test
 ARCHIVE_NAME="Agent-Sentinel-$VERSION-macos-arm64"

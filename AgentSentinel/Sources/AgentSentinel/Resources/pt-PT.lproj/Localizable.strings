@@ -50,16 +50,14 @@
 "integrations.title" = "Ligar trabalho real";
 "integrations.body" = "A aplicação encontra os agentes instalados e configura os seus eventos, preservando os hooks existentes e guardando cópias de segurança.";
 "integrations.command" = "Exemplo: acompanhar um comando";
-"integrations.privacy" = "Só são guardados metadados de estado e o nome do projeto. Sinais sem renovação tornam-se incertos após 15 minutos. Comandos acompanhados renovam o estado até terminar.";
+"integrations.privacy" = "Só são guardados metadados de estado e o nome do projeto. Um sinal sem renovação vale até 90 minutos durante uma ferramenta e até 30 entre ferramentas; 15 se o processo do agente não for identificado. Comandos acompanhados renovam o estado até terminar.";
 "integrations.folder" = "Abrir pasta de eventos";
 "activity.body" = "Eventos desta execução da aplicação. Sem conteúdo de conversas.";
 "activity.empty" = "Ainda sem atividade";
 "inbox.error" = "Não foi possível ler a pasta de eventos.";
 "about.version" = "Versão %@";
 "about.body" = "Um utilitário nativo para acompanhar agentes e manter o Mac acordado apenas enquanto é necessário.";
-"commerce.title" = "Distribuição direta · Polar";
-"commerce.body" = "Trial Pro de sete dias, sem cartão. Vitalício: 15 €; anual: 5 €/ano; até dois Macs por licença. Compra direta através do Polar.";
-"about.privacy" = "Operação local. Sem conta, telemetria ou leitura de conversas. O sistema acompanha o caminho de rede; isso não garante acesso à Internet.";
+"about.privacy" = "Operação local. Sem conta ou telemetria. As conversas não são guardadas nem enviadas. O sistema acompanha o caminho de rede; isso não garante acesso à Internet.";
 "settings.connection" = "Ligação";
 "integrations.automatic" = "Configurar automaticamente os agentes encontrados";
 "integrations.scan" = "Procurar agentes agora";
@@ -95,10 +93,10 @@
 "hotspot.connected" = "Ligado ao hotspot de reserva";
 "hotspot.connecting" = "A mudar de rede…";
 "hotspot.manual" = "Mudança manual detetada · automatismo suspenso";
-"hotspot.exhausted" = "Hotspot indisponível · nova tentativa automática dentro de 5 minutos";
+"hotspot.exhausted" = "Hotspot indisponível · a app volta a tentar sozinha";
 "hotspot.error" = "Não foi possível verificar ou mudar a ligação";
 "hotspot.saved" = "Palavra-passe guardada no Porta-chaves";
-"hotspot.explanation" = "O hotspot tem de estar disponível e usa dados móveis. A aplicação testa a conectividade num endereço da Apple e pode pedir acesso à localização para identificar o Wi-Fi. Regressa à rede preferida após 60 segundos de disponibilidade, respeitando mudanças manuais. A troca de rede pode interromper ligações dos agentes.";
+"hotspot.explanation" = "O hotspot tem de estar disponível e usa dados móveis. A aplicação testa a conectividade num endereço da Apple e, se esse falhar, num da Cloudflare. Pode pedir acesso à localização para identificar o Wi-Fi. Só regressa à rede anterior se foi a própria aplicação a mudar para o hotspot; se te ligaste tu, não te tira de lá. A troca de rede pode interromper ligações dos agentes.";
 "hotspot.primaryPassword" = "Palavra-passe do Wi-Fi preferido (opcional)";
 
 "hotspot.failure.1" = "O Wi-Fi está desligado. Liga-o para permitir a mudança de rede.";
@@ -134,7 +132,6 @@
 
 "lid.limit" = "Limite de oito horas atingido";
 
-"lid.limitBody" = "A proteção com tampa fechada atingiu oito horas. Verifica a ventilação, a temperatura e o carregador antes de continuar.";
 
 "lid.continue" = "Verifiquei o Mac · continuar por mais oito horas";
 
@@ -164,3 +161,43 @@
 "hotspot.currentWiFi" = "Wi-Fi atual";
 "hotspot.noCurrentWiFi" = "A identificar o Wi-Fi atual…";
 "hotspot.followCurrent" = "Acompanha automaticamente a rede à qual o Mac está ligado. Se falhar durante trabalho, tenta o hotspot. Nunca usa o hotspot como rede de regresso.";
+"outlook.safe" = "Podes fechar a tampa";
+"outlook.risk" = "Não feches a tampa";
+"outlook.resting" = "Sem trabalho ativo";
+"outlook.restingBody" = "O Mac pode suspender. A proteção liga sozinha quando um agente começar.";
+"outlook.suspended" = "Sem proteção";
+"outlook.preparing" = "A ligar a proteção…";
+"outlook.lidOpenBody" = "Mantém a tampa aberta.";
+"outlook.resolve" = "Resolver agora";
+"outlook.lid" = "Tampa";
+"outlook.lidRow" = "Tampa fechada";
+"lid.row.safe" = "Protegida";
+"lid.row.risk" = "Não protegida";
+"lid.row.ready" = "Pronta";
+"lid.row.off" = "Desligada";
+"lid.safety" = "Suspensa por bateria baixa ou temperatura";
+"lid.updating" = "A atualizar o serviço…";
+"risk.approval" = "O macOS ainda não autorizou o serviço da tampa. O Mac suspende se a fechares.";
+"risk.limit" = "A tampa esteve fechada oito horas seguidas. Confirma para continuar.";
+"risk.service" = "O serviço da tampa não respondeu. O Mac suspende se a fechares.";
+"risk.battery" = "Bateria no limite mínimo. Liga o carregador para continuar.";
+"risk.thermal" = "O Mac está demasiado quente. A proteção volta quando arrefecer.";
+"risk.power" = "O macOS recusou a proteção de energia.";
+"slept.title" = "O Mac suspendeu com trabalho a meio";
+"slept.one" = "Suspendeu às %@ com %d agente a trabalhar.";
+"slept.many" = "Suspendeu às %@ com %d agentes a trabalhar.";
+"quit.title" = "Sair do Agent Sentinel?";
+"quit.body" = "Os agentes ficam sem proteção até voltares a abrir a app ou reiniciares o Mac.";
+"quit.cancel" = "Continuar protegido";
+"action.close" = "Fechar janela";
+"battery.row" = "Bateria";
+"battery.none" = "Sem bateria";
+"battery.floor" = "%d%%, para aos %d%%";
+"battery.charging" = "%d%%, ligado à corrente";
+"network.row" = "Rede";
+"hotspot.unverified" = "Ligação principal disponível · reserva por confirmar";
+"lid.row.blocked" = "O Mac não suspende";
+"risk.safety" = "A proteção parou por bateria baixa ou temperatura. Liga o carregador ou deixa o Mac arrefecer.";
+"lid.external" = "Mantida por outra app";
+"hotspot.passwordMissing" = "Falta a palavra-passe do hotspot · guarda-a nas Definições";
+"hotspot.primaryPasswordMissing" = "Sem a palavra-passe do Wi-Fi principal a app não regressa sozinha · guarda-a nas Definições";

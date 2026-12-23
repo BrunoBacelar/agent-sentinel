@@ -1,4 +1,5 @@
 import Foundation
+import Darwin
 
 public enum HelperIdentity {
     public static let service = "local.agentsentinel.helper"
@@ -27,7 +28,9 @@ public struct HoldLease: Sendable {
     }
 }
 
-/// Global continuous hold budget: reconnecting an XPC client cannot restart it.
+/// Limits how long the Mac may stay awake with the lid closed and nobody near it.
+/// Only closed-lid time counts: opening the lid proves that someone is present and
+/// renews the budget. Reconnecting an XPC client cannot restart it.
 public struct ContinuousHoldBudget: Sendable {
     public static let maximum: TimeInterval = 8 * 3600
     public private(set) var startedAt: TimeInterval?
@@ -36,7 +39,13 @@ public struct ContinuousHoldBudget: Sendable {
         self.startedAt = startedAt
         self.requiresConfirmation = requiresConfirmation
     }
-    public mutating func allows(requested: Bool, uptime: TimeInterval) -> Bool {
+    /// An unknown lid state must be passed as closed.
+    public mutating func allows(requested: Bool, lidClosed: Bool, uptime: TimeInterval) -> Bool {
+        if !lidClosed {
+            startedAt = nil
+            requiresConfirmation = false
+            return requested
+        }
         if !requested {
             if !requiresConfirmation { startedAt = nil }
             return false
@@ -52,5 +61,35 @@ public struct ContinuousHoldBudget: Sendable {
     public mutating func confirm(uptime: TimeInterval) {
         startedAt = uptime
         requiresConfirmation = false
+    }
+}
+
+/// Persisted start of the current closed-lid hold. It is only meaningful within the
+/// boot that wrote it: a restart ends the hold, so it must never block the next one.
+public struct HoldBudgetRecord: Codable, Equatable, Sendable {
+    public let startedUptime: TimeInterval
+    public let bootSession: String
+    public init(startedUptime: TimeInterval, bootSession: String) {
+        self.startedUptime = startedUptime
+        self.bootSession = bootSession
+    }
+    /// Returns nil for records from another boot, older formats and damaged data.
+    public static func restore(from data: Data, bootSession: String, uptime: TimeInterval) -> ContinuousHoldBudget? {
+        guard !bootSession.isEmpty, let record = try? JSONDecoder().decode(Self.self, from: data),
+              record.bootSession == bootSession, record.startedUptime.isFinite,
+              record.startedUptime >= 0, record.startedUptime <= uptime else { return nil }
+        return ContinuousHoldBudget(startedAt: record.startedUptime)
+    }
+}
+
+/// Identifies the current boot. Unlike a date minus the uptime, it does not drift
+/// while the Mac sleeps or when the clock is corrected.
+public enum BootSession {
+    public static var current: String {
+        var size = 0
+        guard sysctlbyname("kern.bootsessionuuid", nil, &size, nil, 0) == 0, size > 1 else { return "" }
+        var buffer = [CChar](repeating: 0, count: size)
+        guard sysctlbyname("kern.bootsessionuuid", &buffer, &size, nil, 0) == 0 else { return "" }
+        return String(cString: buffer)
     }
 }
