@@ -190,6 +190,26 @@ struct ReliabilityTests {
         #expect(sleeps((true, false, false, false, 100), (false, false, false, true, 102)) == [false, false])
     }
 
+    /// With displays and charger connected, the kernel still said that the closed lid causes sleep:
+    /// the Mac slept at the desk whenever the last agent finished.
+    @Test func aClosedMacWithDisplayAndChargerIsInUse() {
+        func unattended(closed: Bool = true, causesSleep: Bool = true, charger: Bool, display: Bool) -> Bool {
+            SystemPower.isUnattended(closed: closed, causesSleep: causesSleep, charger: charger, externalDisplay: display)
+        }
+        #expect(!unattended(charger: true, display: true))
+        #expect(unattended(charger: false, display: true))
+        #expect(unattended(charger: true, display: false))
+        #expect(unattended(charger: false, display: false))
+        #expect(!unattended(causesSleep: false, charger: false, display: false))
+        #expect(!unattended(closed: false, charger: false, display: false))
+
+        let closed = unattended(charger: true, display: true)
+        var plan = ClosedLidSleep(), budget = ContinuousHoldBudget()
+        let sleeps = plan.shouldSleep(wasHolding: true, holding: false, lapsed: false, closed: closed, uptime: 100)
+        let held = (0...24).map { budget.allows(requested: true, lidClosed: closed, uptime: Double($0) * 3600) }
+        #expect(!sleeps && held.allSatisfy { $0 })
+    }
+
     @Test func aRefusedSleepRequestIsRepeated() {
         var plan = ClosedLidSleep()
         let first = plan.shouldSleep(wasHolding: true, holding: false, lapsed: false, closed: true, uptime: 100)

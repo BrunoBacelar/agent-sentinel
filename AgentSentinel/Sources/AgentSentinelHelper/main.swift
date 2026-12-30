@@ -138,7 +138,7 @@ final class HelperService: NSObject, NSXPCListenerDelegate {
         let wasHolding = setting.holding
         try setting.set(allowed)
         if setting.holding != wasHolding {
-            logger.notice("holding=\(self.setting.holding, privacy: .public) requested=\(shouldHold, privacy: .public) lidClosed=\(closed, privacy: .public) battery=\(percent ?? -1, privacy: .public) onBattery=\(onBattery, privacy: .public)")
+            logger.notice("holding=\(self.setting.holding, privacy: .public) requested=\(shouldHold, privacy: .public) unattended=\(closed, privacy: .public) battery=\(percent ?? -1, privacy: .public) onBattery=\(onBattery, privacy: .public)")
         }
         // Read again: changing the setting takes seconds, enough to open or close the lid.
         if closedLidSleep.shouldSleep(wasHolding: wasHolding || restoreEnded, holding: setting.holding, lapsed: lapsed || restoreEnded,

@@ -1,8 +1,8 @@
-# Agent Sentinel — 1.0.6
+# Agent Sentinel — 1.0.7
 
 Aplicação macOS de barra de menus, com interface **nativa**, ícone do Olho e interface PT/EN/ES. Todas as funcionalidades são gratuitas, sem trial, licenças de ativação, subscrição ou limite de Macs.
 
-[Download 1.0.6](https://github.com/BrunoBacelar/agent-sentinel-releases/releases/download/v1.0.6/Agent-Sentinel-1.0.6-macos-arm64.zip) · [Notas da versão](RELEASE-NOTES-1.0.6.md)
+[Download 1.0.7](https://github.com/BrunoBacelar/agent-sentinel-releases/releases/download/v1.0.7/Agent-Sentinel-1.0.7-macos-arm64.zip) · [Notas da versão](RELEASE-NOTES-1.0.7.md)
 
 ## O que mudou desde a 1.0.3
 
@@ -58,9 +58,9 @@ As tentativas são espaçadas e continuam enquanto houver trabalho. A app só re
 
 ## Validação
 
-Na preparação da 1.0.6 passaram **94 testes**, a compilação de distribuição, verificação de assinatura, teste de arranque nos três idiomas e self-test do serviço sem alterações ao sistema.
+Na preparação da 1.0.7 passaram **95 testes**, a compilação de distribuição, verificação de assinatura, teste de arranque nos três idiomas e self-test do serviço sem alterações ao sistema.
 
-Na 1.0.6, o serviço arrancou e manteve a proteção durante o trabalho de agentes num Mac ligado a monitor e corrente; a tampa fechada em bateria e sem monitor ainda não foi comprovada com esta versão. No ensaio de 2 de dezembro, com uma versão anterior, o registo continuou com a tampa fechada e a proteção foi libertada após eventos de conclusão. Não foi comprovada uma troca para hotspot iniciada pela app, pois esta já não detetava trabalho protegido quando a ligação falhou. Continuam por qualificar a recuperação completa de Internet, compatibilidade noutros Macs, funcionamento universal em bateria/sem monitor externo e tarefas reais do Cursor.
+Na 1.0.7, o serviço arrancou, manteve a proteção durante o trabalho de agentes e reconheceu como estando em uso um Mac fechado, ligado a monitor e carregador. Ainda não foram comprovados com esta versão o fim do trabalho nessa condição, os monitores desligados só com carregador ou adormecidos, e a tampa fechada em bateria e sem monitor. No ensaio de 2 de dezembro, com uma versão anterior, o registo continuou com a tampa fechada e a proteção foi libertada após eventos de conclusão. Não foi comprovada uma troca para hotspot iniciada pela app, pois esta já não detetava trabalho protegido quando a ligação falhou. Continuam por qualificar a recuperação completa de Internet, compatibilidade noutros Macs, funcionamento universal em bateria/sem monitor externo e tarefas reais do Cursor.
 
 ## Desenvolvimento
 
@@ -69,7 +69,7 @@ Requer Xcode com Swift 6.0+; alvo mínimo macOS 14 em Apple Silicon.
 ```sh
 swift test
 zsh scripts/build-app.sh
-python3 scripts/verify-release.py dist/Agent-Sentinel-1.0.6-macos-arm64.zip
+python3 scripts/verify-release.py dist/Agent-Sentinel-1.0.7-macos-arm64.zip
 ```
 
 `AGENT_SENTINEL_STAGING_DIR` escolhe uma pasta local para assinar e empacotar sem metadados de sincronização. `AGENT_SENTINEL_SIGNING_IDENTITY` escolhe uma identidade disponível; sem ela, usa assinatura ad hoc. O build não instala o serviço nem altera redes.
